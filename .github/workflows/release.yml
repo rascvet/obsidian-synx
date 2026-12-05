@@ -2,7 +2,7 @@ name: Release
 
 # Push a tag that equals the version in package.json, without a "v" prefix
 # (npm version does this, see .npmrc). The workflow checks the project, builds
-# it with the Google OAuth client from repository secrets and creates a draft
+# it with the Google OAuth client from the "release" environment and creates a draft
 # GitHub release with the files Obsidian and BRAT install. Review the draft
 # and publish it.
 #
@@ -32,6 +32,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The Google OAuth client is kept in the "release" environment (Settings →
+    # Environments), which only version tags can use: a workflow run from any
+    # branch gets no client.
+    environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,7 +107,7 @@ jobs:
           SYNX_GOOGLE_CLIENT_SECRET: ${{ secrets.SYNX_GOOGLE_CLIENT_SECRET }}
         run: |
           if [ -z "$SYNX_GOOGLE_CLIENT_ID" ] || [ -z "$SYNX_GOOGLE_CLIENT_SECRET" ]; then
-            echo "::error::Set the SYNX_GOOGLE_CLIENT_ID and SYNX_GOOGLE_CLIENT_SECRET repository secrets: a release without them cannot sign in."
+            echo "::error::Set the SYNX_GOOGLE_CLIENT_ID and SYNX_GOOGLE_CLIENT_SECRET secrets of the release environment: a release without them cannot sign in."
             exit 1
           fi
           npm run build

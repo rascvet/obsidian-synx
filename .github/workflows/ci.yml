@@ -42,6 +42,6 @@ jobs:
 
       # Built without a Google OAuth client: sign-in is unavailable in this
       # bundle, which is fine for checking that it compiles. Releases are built
-      # with the client from repository secrets (see release.yml).
+      # with the client from the "release" environment (see release.yml).
       - name: Build
         run: npm run build

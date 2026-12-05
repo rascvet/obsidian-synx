@@ -429,8 +429,9 @@ For the maintainer. Tags have no `v` prefix (`.npmrc` sets
    `package.json` and `manifest.json` (`manifest-beta.json` for a pre-release)
    and, for a stable version, `versions.json`. It runs typecheck, lint and
    tests, and builds with the `SYNX_GOOGLE_CLIENT_ID` and
-   `SYNX_GOOGLE_CLIENT_SECRET` repository secrets (it fails if they are
-   missing). The build job has a read-only token and installs with
+   `SYNX_GOOGLE_CLIENT_SECRET` secrets of the `release` environment (it fails
+   if they are missing). Only version tags can use that environment, so a
+   workflow run from a branch never gets the client. The build job has a read-only token and installs with
    `--ignore-scripts`; a separate job, which runs no project code, creates a
    draft GitHub release with `main.js`, `manifest.json` (from
    `manifest-beta.json` for a pre-release) and `styles.css`. A tag with a
