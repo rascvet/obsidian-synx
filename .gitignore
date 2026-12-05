@@ -1,5 +1,5 @@
 # vscode
-.vscode 
+.vscode
 
 # Intellij
 *.iml
@@ -15,11 +15,16 @@ main.js
 # Exclude sourcemaps
 *.map
 
-# obsidian
+# obsidian: what the plugin writes into its own folder, in case the repository
+# is the plugin folder of a test vault. The sync-state files list the vault's
+# file paths and Google Drive ids (see SECURITY.md).
 data.json
+data.corrupt-*.json
+sync-state.*.json
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
 
-pnpm*
 *.zip
+# Google OAuth client for local builds (see CONTRIBUTING.md, "Building with a Google OAuth client")
+google-oauth.local.json

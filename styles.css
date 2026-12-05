@@ -1,86 +1,360 @@
-.horiz_rule {
-	margin: 0;
+/* Synx. Every selector is scoped to synx-* classes; colours come from the theme. */
+
+/* ---------------------------------------------------------------- indicator (ribbon + status bar) */
+
+.synx-indicator {
+	position: relative;
 }
 
-.container-gdrive-plugin {
-	display: flex;
-	width: 100%;
-	padding: 1rem 0;
-	justify-content: space-between;
+.synx-indicator.synx-warning {
+	color: var(--text-warning);
 }
 
-.sync_text {
-	opacity: 0.5;
+.synx-indicator.synx-error {
+	color: var(--text-error);
 }
-.sync_link {
-	user-select: all;
-	font-weight: 400;
+
+/* Badge: something needs the user. Stays until it is solved. */
+.synx-indicator.synx-attention::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background-color: var(--text-error);
+	box-shadow: 0 0 0 2px var(--background-secondary);
+	pointer-events: none;
 }
-.sync_icon {
-	display: flex;
-	justify-content: center;
+
+.synx-statusbar {
+	display: inline-flex;
 	align-items: center;
-	opacity: 0.5;
-	width: 1rem;
-	height: 1rem;
-	animation-name: spin;
-	animation-duration: 2000ms;
-	animation-iteration-count: infinite;
-	animation-timing-function: linear;
-}
-.sync_icon_still{
-	opacity: 0.5;
-	color: rgb(133, 255, 133);
-}
-.select_inner {
-	display: flex;
-	flex-direction: column;
-}
-.select_innerR {
-	display: flex;
-    gap: 1rem;
-}
-.select_title {
-	color: var(--text-normal);
-	font-size: var(--font-ui-medium);
-	line-height: var(--line-height-tight);
-}
-.select_subtitle {
-	color: var(--text-muted);
-	font-size: var(--font-ui-smaller);
-	padding-top: var(--size-4-1);
-	line-height: var(--line-height-tight);
+	gap: var(--size-4-1);
 }
 
-@-ms-keyframes spin {
-	from {
-		-ms-transform: rotate(0deg);
-	}
-	to {
-		-ms-transform: rotate(360deg);
-	}
+.synx-statusbar.synx-attention::after {
+	top: 0;
+	right: -4px;
 }
-@-moz-keyframes spin {
-	from {
-		-moz-transform: rotate(0deg);
-	}
-	to {
-		-moz-transform: rotate(360deg);
-	}
+
+.synx-statusbar-icon {
+	display: inline-flex;
 }
-@-webkit-keyframes spin {
-	from {
-		-webkit-transform: rotate(0deg);
-	}
-	to {
-		-webkit-transform: rotate(360deg);
-	}
+
+.synx-statusbar-icon svg {
+	width: var(--icon-xs);
+	height: var(--icon-xs);
 }
-@keyframes spin {
-	from {
-		transform: rotate(0deg);
-	}
+
+.synx-statusbar-text {
+	font-variant-numeric: tabular-nums;
+}
+
+.synx-spinning svg {
+	animation: synx-spin 1.2s linear infinite;
+}
+
+@keyframes synx-spin {
 	to {
 		transform: rotate(360deg);
 	}
 }
+
+@media (prefers-reduced-motion: reduce) {
+	.synx-spinning svg {
+		animation: none;
+	}
+}
+
+/* ---------------------------------------------------------------- shared */
+
+.synx-muted {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.synx-path {
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
+	overflow-wrap: anywhere;
+}
+
+.synx-time {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.synx-error-text {
+	color: var(--text-error);
+}
+
+.synx-list {
+	list-style: none;
+	margin: var(--size-4-2) 0 0;
+	padding: 0;
+}
+
+.synx-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--size-4-2);
+	padding: var(--size-4-1) 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.synx-list li:last-child {
+	border-bottom: none;
+}
+
+/* Path above its explanation. */
+.synx-list li > div {
+	flex-basis: 100%;
+}
+
+/* ---------------------------------------------------------------- sync panel */
+
+.synx-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-4);
+	padding: var(--size-4-4);
+}
+
+.synx-header {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-3);
+}
+
+.synx-header-icon {
+	display: flex;
+	flex-shrink: 0;
+	color: var(--text-muted);
+}
+
+.synx-header-icon svg {
+	width: var(--icon-l);
+	height: var(--icon-l);
+}
+
+.synx-header.synx-warning .synx-header-icon {
+	color: var(--text-warning);
+}
+
+.synx-header.synx-error .synx-header-icon {
+	color: var(--text-error);
+}
+
+.synx-header-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-1);
+	min-width: 0;
+}
+
+.synx-phase {
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-semibold);
+}
+
+/* Outcome of the last command, shown in place instead of a pop-up. */
+.synx-flash {
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-s);
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.synx-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-2);
+}
+
+.synx-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+}
+
+.synx-section-title,
+details.synx-section > summary {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+}
+
+details.synx-section > summary {
+	cursor: var(--cursor);
+}
+
+.synx-item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--size-4-1);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-left: 3px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background-color: var(--background-secondary);
+}
+
+.synx-item > button {
+	margin-top: var(--size-4-1);
+}
+
+.synx-item > .synx-list {
+	align-self: stretch;
+}
+
+.synx-item-error {
+	border-left-color: var(--text-error);
+}
+
+.synx-item-warning {
+	border-left-color: var(--text-warning);
+}
+
+.synx-item-info {
+	border-left-color: var(--interactive-accent);
+}
+
+.synx-item-title {
+	font-weight: var(--font-medium);
+	overflow-wrap: anywhere;
+}
+
+.synx-dismiss {
+	margin-left: auto;
+}
+
+.synx-activity li {
+	flex-wrap: nowrap;
+}
+
+/* ---------------------------------------------------------------- deletion review */
+
+.synx-review-group {
+	margin: var(--size-4-2) 0;
+}
+
+.synx-review-group > summary {
+	cursor: var(--cursor);
+	font-weight: var(--font-medium);
+}
+
+.synx-review-group > .synx-list {
+	max-height: 40vh;
+	overflow-y: auto;
+}
+
+/* ---------------------------------------------------------------- settings */
+
+.synx-feedback {
+	margin-top: var(--size-4-1);
+}
+
+.synx-feedback:empty {
+	display: none;
+}
+
+.synx-feedback-ok {
+	color: var(--text-success);
+}
+
+.synx-feedback-error {
+	color: var(--text-error);
+}
+
+.synx-feedback-progress {
+	color: var(--text-muted);
+}
+
+/* Exclusion rules: help above, a full-width editor below. */
+.synx-exclusions {
+	flex-wrap: wrap;
+}
+
+.synx-exclusions .setting-item-control {
+	flex-basis: 100%;
+	flex-direction: column;
+	align-items: stretch;
+	margin-top: var(--size-4-2);
+}
+
+.synx-exclusions textarea {
+	width: 100%;
+	font-family: var(--font-monospace);
+	resize: vertical;
+}
+
+/* Sign-in code to type at google.com/device. */
+.synx-device-code {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--size-4-1);
+	margin-top: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+}
+
+.synx-device-code-value {
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-larger);
+	font-weight: var(--font-bold);
+	letter-spacing: 0.12em;
+	user-select: all;
+}
+
+.synx-import-details {
+	margin-top: var(--size-4-2);
+}
+
+.synx-import-details > summary {
+	cursor: var(--cursor);
+}
+
+.synx-import-details > .synx-list {
+	max-height: 30vh;
+	overflow-y: auto;
+}
+
+.synx-help {
+	margin: var(--size-4-1) 0 0;
+	padding-left: var(--size-4-4);
+}
+
+/* Exclusion rules typed but not applied yet. */
+.synx-unsaved {
+	color: var(--text-warning);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+}
+
+/* ---------------------------------------------------------------- accessibility */
+
+/* Announced by screen readers (the panel's live region), never shown. */
+.synx-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* The status bar item is reachable with Tab: show where the focus is. */
+.synx-statusbar:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
+}
+

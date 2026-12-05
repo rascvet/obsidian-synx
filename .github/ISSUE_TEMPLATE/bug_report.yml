@@ -1,0 +1,84 @@
+name: Bug report
+description: Something in Synx does not work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. If files are missing or were changed unexpectedly, **pause sync first** (Synx panel → Pause) so nothing else changes while we look at it. Removed files are in the system trash or the vault's `.trash` folder, and in the Google Drive trash.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shorter the better. Which devices were involved and what was done on each?
+      placeholder: |
+        1. On the laptop, rename a folder with notes
+        2. On the phone, edit a note in that folder before it syncs
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: synx-version
+    attributes:
+      label: Synx version
+      description: Settings → Community plugins → Synx
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: obsidian-version
+    attributes:
+      label: Obsidian version
+      description: Settings → General → Current version
+      placeholder: "1.10.3"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Devices involved
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - iOS / iPadOS
+        - Android
+    validations:
+      required: true
+
+  - type: dropdown
+    id: migrated
+    attributes:
+      label: Did you move to Synx from the Google Drive Sync plugin?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+
+  - type: textarea
+    id: debug-log
+    attributes:
+      label: Debug log
+      description: |
+        Settings → Synx → Advanced: turn on **Debug logging**, reproduce the problem, then press **Copy debug log** and paste it here. This copy replaces file and folder names with short codes and contains no file contents or tokens. Use **Copy with file names** only if we ask for it.
+      render: text
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots of the Synx panel, other sync tools running on the same vault (iCloud, Syncthing, Obsidian Sync), very large vaults, and so on.

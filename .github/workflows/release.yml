@@ -1,0 +1,147 @@
+name: Release
+
+# Push a tag that equals the version in package.json, without a "v" prefix
+# (npm version does this, see .npmrc). The workflow checks the project, builds
+# it with the Google OAuth client from repository secrets and creates a draft
+# GitHub release with the files Obsidian and BRAT install. Review the draft
+# and publish it.
+#
+# A pre-release (a tag with a hyphen, such as 0.2.0-beta.1) ships
+# manifest-beta.json as its manifest.json: manifest.json on the default branch
+# stays at the last stable version, because Obsidian's community updater offers
+# whatever version it names to everyone (see version-bump.mjs).
+#
+# Only the job that creates the release can write to the repository, and it
+# runs no project or dependency code. The build job, which installs the
+# dependencies and runs their code (tests, lint, esbuild), has a read-only token
+# that is not even stored in the checkout.
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      # First, so a missing CHANGELOG section fails in seconds, not after the tests and the build.
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const tag = process.env.GITHUB_REF_NAME;
+            const lines = readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const start = lines.findIndex((l) => l.startsWith(`## [${tag}]`));
+            if (start < 0) {
+              console.error(`::error::CHANGELOG.md has no section for ${tag}`);
+              process.exit(1);
+            }
+            let end = lines.findIndex((l, i) => i > start && (l.startsWith("## [") || /^\[[^\]]+\]: /.test(l)));
+            if (end < 0) end = lines.length;
+            writeFileSync("release-notes.md", lines.slice(start + 1, end).join("\n").trim() + "\n");
+          '
+
+      - name: Check that the tag matches the project
+        run: |
+          node --input-type=module -e '
+            import { existsSync, readFileSync } from "node:fs";
+            const tag = process.env.GITHUB_REF_NAME;
+            const prerelease = tag.includes("-");
+            const manifestFile = prerelease ? "manifest-beta.json" : "manifest.json";
+            const read = (file) => JSON.parse(readFileSync(file, "utf8"));
+            const problems = [];
+            if (!existsSync(manifestFile)) {
+              problems.push(`${manifestFile} is missing`);
+            } else {
+              const manifest = read(manifestFile);
+              if (manifest.version !== tag) problems.push(`${manifestFile} has ${manifest.version}`);
+              // Pre-releases are not listed: versions.json tells Obsidian which release suits an older app.
+              if (!prerelease && read("versions.json")[tag] !== manifest.minAppVersion) {
+                problems.push(`versions.json does not map ${tag} to ${manifest.minAppVersion}`);
+              }
+            }
+            const pkg = read("package.json");
+            if (pkg.version !== tag) problems.push(`package.json has ${pkg.version}`);
+            if (problems.length) {
+              console.error(`::error::Tag ${tag} does not match the project: ${problems.join("; ")}`);
+              process.exit(1);
+            }
+          '
+
+      # No install scripts: none is needed (esbuild takes its binary from its optional
+      # platform package), and each would run with this job's token and secrets around.
+      - run: npm ci --ignore-scripts
+
+      - name: Typecheck, lint and test
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+
+      - name: Build with the Google OAuth client
+        env:
+          SYNX_GOOGLE_CLIENT_ID: ${{ secrets.SYNX_GOOGLE_CLIENT_ID }}
+          SYNX_GOOGLE_CLIENT_SECRET: ${{ secrets.SYNX_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$SYNX_GOOGLE_CLIENT_ID" ] || [ -z "$SYNX_GOOGLE_CLIENT_SECRET" ]; then
+            echo "::error::Set the SYNX_GOOGLE_CLIENT_ID and SYNX_GOOGLE_CLIENT_SECRET repository secrets: a release without them cannot sign in."
+            exit 1
+          fi
+          npm run build
+
+      - name: Collect the release files
+        run: |
+          mkdir release
+          cp main.js styles.css release-notes.md release/
+          case "$GITHUB_REF_NAME" in
+            *-*) cp manifest-beta.json release/manifest.json ;;
+            *) cp manifest.json release/manifest.json ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+
+      # The only step that sees a token with write access. No checkout: gh gets the repository from GH_REPO.
+      - name: Create a draft release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css \
+            --draft $prerelease \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md
