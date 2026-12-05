@@ -1,0 +1,15 @@
+{
+	// The plugin bundle. It runs on iOS and Android too (isDesktopOnly: false), so:
+	// - no Node types: `Buffer`, `process` or a `node:*` import fails to compile here
+	//   (esbuild fails on such imports as well: Node built-ins are not external);
+	// - the library matches esbuild's es2021 target, which lowers syntax but adds no
+	//   polyfills: an ES2022+ API such as `Array.prototype.at` or `Object.hasOwn`
+	//   would break older iOS WebViews. ES2022.Error only types the `cause` option,
+	//   which older engines ignore.
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"lib": ["DOM", "DOM.Iterable", "ES2021", "ES2022.Error"],
+		"types": []
+	},
+	"include": ["**/*.ts"]
+}
