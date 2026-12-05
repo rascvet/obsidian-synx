@@ -67,7 +67,7 @@ Synx входит в Google сам, без промежуточного серв
 { "clientId": "1234567890-abc.apps.googleusercontent.com", "clientSecret": "GOCSPX-..." }
 ```
 
-**Для релизов (CI).** Задайте переменные окружения `SYNX_GOOGLE_CLIENT_ID` и `SYNX_GOOGLE_CLIENT_SECRET`, например как секреты GitHub Actions.
+**Для релизов (CI).** Сборка релиза ([release.yml](../.github/workflows/release.yml)) берёт `SYNX_GOOGLE_CLIENT_ID` и `SYNX_GOOGLE_CLIENT_SECRET` из секретов окружения `release`: Settings → Environments → release → Environment secrets. Это окружение доступно только тегам версий (`[0-9]*.[0-9]*.[0-9]*`), поэтому запуск из любой ветки клиента не получает.
 
 После этого `npm run build` вшивает клиент в `main.js`. Если клиента нет, сборка выводит предупреждение, а в настройках плагина вместо кнопки входа появляется объяснение.
 
