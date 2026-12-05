@@ -550,7 +550,7 @@ export class Executor {
 		record = { ...record, ...landed };
 		// Trashed on another device in the meantime: the edit wins, bring the file back.
 		// (Should this fail, the record stays: the content did land.)
-		if (updated.trashed) updated = await drive.untrash(remote.id);
+		if (updated.trashed) await drive.untrash(remote.id);
 		if (uploaded !== hash) {
 			if (uploaded !== null && this.pathHeldBy(path, remote.id, baseId)) {
 				// The remote now holds damaged bytes. Record them as base so the next

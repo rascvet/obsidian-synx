@@ -1069,7 +1069,7 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 		try {
 			return await this.controller.runExclusive(() => this.engine.inspect(this.engineConfig()));
 		} catch (thrown) {
-			throw new Error(`Could not look on Google Drive: ${errorMessage(toSyncError(thrown, "network"))}`);
+			throw new Error(`Could not look on Google Drive: ${errorMessage(toSyncError(thrown, "network"))}`, { cause: thrown });
 		}
 	}
 
@@ -1094,7 +1094,7 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 					createdTime: typeof details.createdTime === "string" ? details.createdTime : "",
 				};
 			}
-			throw new Error(`Could not link the folder on Google Drive: ${errorMessage(error)}`);
+			throw new Error(`Could not link the folder on Google Drive: ${errorMessage(error)}`, { cause: thrown });
 		}
 	}
 
