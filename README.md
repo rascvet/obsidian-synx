@@ -128,7 +128,7 @@ Synx needs Obsidian 1.5.7 or newer. It is not in the community plugin directory 
 3. Reload Obsidian and enable **Synx** in Settings → Community plugins.
 
 > [!WARNING]
-> If you use **Google Drive Sync** (`obsidian-gdrive-sync`), read [Moving from Google Drive Sync](#moving-from-google-drive-sync) first. Synx does not sync while the old plugin is enabled.
+> If you use **Google Drive Sync** (`obsidian-gdrive-sync`), read [Moving from Google Drive Sync](#moving-from-google-drive-sync) first. Synx offers to move the vault over in one step; it does not sync while the old plugin is enabled.
 
 ## Set up
 
@@ -152,7 +152,7 @@ Synx runs on its own. It syncs a few seconds after you stop typing, and at least
 - **Status bar** (desktop) and **ribbon icon** (all platforms). The icon changes with the state. It turns red when a sync fails or cannot run, and takes your theme's warning colour while deletions are held or files are not synced ("Synced, 2 files not synced"). A dot appears when something needs you, and stays until it is solved. The status bar item can also be reached with the keyboard and opened with Enter or Space.
 - **Sync panel.** Click either one to open it. It shows the current state and the last sync, a **Needs your attention** list with an action next to each item, files that are **Not synced right now** and why, and **Recent activity**.
 
-**Commands:** Sync now · Pause or resume sync · Open sync panel · Review held deletions · Copy debug log (file names hidden) · Copy debug log with file names.
+**Commands:** Sync now · Pause or resume sync · Open sync panel · Review held deletions · Copy debug log (file names hidden) · Copy debug log with file names · Move from Google Drive Sync (while there is something to move).
 
 **What is never synced:** the `.obsidian` configuration folder, hidden files and folders, files larger than the size limit (50 MB on desktop and 20 MB on mobile by default, adjustable), files you exclude, and Google Docs or shortcuts placed in the Drive folder. Turn off **Sync attachments** to sync notes only.
 
@@ -173,17 +173,28 @@ The [user guide](docs/GUIDE.md) walks through daily use, conflicts and deletion 
 
 Synx is a from-scratch rewrite of [Google Drive Sync](https://github.com/stravo1/obsidian-gdrive-sync) (`obsidian-gdrive-sync` 0.9.x) and installs as a separate plugin. It has its own Google sign-in, and Google lets an app see only the files it created itself. So Synx cannot see the files the old plugin uploaded. It brings them over once instead.
 
-1. **Move all your devices at once.** The old plugin deletes files it does not recognize, so it must not run next to Synx on another device.
-2. **Install Synx.** On first start it takes over the old plugin's settings: the check interval (at least 30 seconds), the blacklist (as `contains:` rules with the same meaning) and debug logging. It also keeps the old plugin's sign-in, for the import only, and the addresses of the old plugin's sign-in server as they were set there.
-3. **Disable or uninstall the old plugin.** Until you do, Synx does not sync, the import does not run, and the Sync panel says why. Sync starts on its own a few seconds after the old plugin is disabled.
-4. **Sign in to Synx** with a code (see [Set up](#set-up)).
-5. **Import the old files.** In Settings → Synx → **Moving from Google Drive Sync**, select **Import files**. The section shows which server the old sign-in is sent to before you start. If the old sign-in is not available on this device, or no longer works, select **Open old sign-in page**, sign in, and paste the token you get. The next sync uploads the imported files to the Synx folder.
+**Move all your devices at once.** The old plugin deletes files it does not recognize, so it must not run next to Synx on another device.
 
-The import adds files that are missing here and leaves identical files alone, including files that differ only by the old `lastSync` line. When a file differs, including a file whose name differs only in letter case, your version stays in place and the old plugin's version is saved next to it as a conflict copy. Leftovers of failed uploads by the old plugin (empty, or holding only its `lastSync` block) are ignored when the file here has content. **The import never overwrites or deletes anything.** If Synx has already synced this vault, files you deleted or renamed since the switch come back with the import (renamed ones under their old name); Synx asks before such an import. One device is enough: on the others, select **Not needed** in the Sync panel and just sign in.
+Install Synx (see [Install](#install)) and keep the old plugin installed for now. When Obsidian starts and Synx finds Google Drive Sync in the vault, it opens **Move to Synx**. Select **Move to Synx**, and Synx works through the move while you watch:
+
+1. **Turns off Google Drive Sync.** If Obsidian does not let it, Synx asks you to turn it off and goes on by itself once it is off.
+2. **Signs in to Google.** This is the one thing you do: open Google's page and enter the short code Synx shows.
+3. **Finds this vault on Google Drive.** If another device has moved this vault already, Synx asks before it syncs with that device's folder, and then does not import the old files again on this device.
+4. **Brings over the old plugin's files,** with the old sign-in it took over from the old plugin's settings. If that sign-in is missing or no longer works, Synx asks you to paste a new token from the old sign-in page, or to skip the import.
+5. **Removes the old plugin's traces:** the `lastSync` line it added to every note, and its journal and log files. Turn off **Also remove the old plugin's traces** before you start to keep them.
+6. **Creates the folder on Google Drive** (or links the one it found) and runs the first sync.
+
+The last screen sums up what each step did and offers **Uninstall Google Drive Sync**. You can close the window at any time: the move goes on, and the Sync panel brings the window back. If a step fails, **Try again** goes on from that step. If you select **Later**, start the move from the Sync panel, from Settings → Synx → **Moving from Google Drive Sync**, or with the command **Move from Google Drive Sync**.
+
+On first start, Synx also takes over the old plugin's settings: the check interval (at least 30 seconds), the blacklist (as `contains:` rules with the same meaning) and debug logging. It keeps the old plugin's sign-in for the import only, with the addresses of the old plugin's sign-in server as they were set there.
+
+**Doing it by hand instead.** Disable the old plugin (Synx does not sync, and the import does not run, until you do), sign in to Synx with a code, then in Settings → Synx → **Moving from Google Drive Sync** select **Import files**. The section shows which server the old sign-in is sent to before you start. If the old sign-in is not available on this device, or no longer works, select **Open old sign-in page**, sign in, and paste the token you get. The next sync uploads the imported files to the Synx folder.
+
+The import adds files that are missing here and leaves identical files alone, including files that differ only by the old `lastSync` line. When a file differs, including a file whose name differs only in letter case, your version stays in place and the old plugin's version is saved next to it as a conflict copy. Leftovers of failed uploads by the old plugin (empty, or holding only its `lastSync` block) are ignored when the file here has content. **The import never overwrites or deletes anything.** If Synx has already synced this vault, files you deleted or renamed since the switch come back with the import (renamed ones under their old name); Synx asks before such an import. One device is enough: on the others, the move skips the import when it joins the folder the first device made. Moving by hand, select **Not needed** in the Sync panel instead.
 
 The import counts as complete only when nothing is left behind that you can still bring over, for example files over the size limit or excluded by your rules on this device. Until then, settings list the files and why, and the reminder stays. Once the import is complete, or you select **Not needed**, Synx deletes the old sign-in, and also clears it from the old plugin's own settings file once that plugin is disabled.
 
-The same settings section can also remove the journal and log files the old plugin kept in the vault, and the `lastSync` property it added to every note (both only while the old plugin is disabled). When the import is complete, you can delete the old `obsidian` folder in Google Drive yourself. Keep it until then.
+Without the move, the same settings section can also remove the journal and log files the old plugin kept in the vault, and the `lastSync` property it added to every note (both only while the old plugin is disabled). When the import is complete, you can delete the old `obsidian` folder in Google Drive yourself. Keep it until then.
 
 Details and edge cases: [Moving from Google Drive Sync in the user guide](docs/GUIDE.md#5-move-from-google-drive-sync-09).
 
@@ -216,7 +227,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a 
 ## Troubleshooting
 
 - **Check the Sync panel first.** Every problem Synx knows about is listed there, with an action next to it.
-- **"Not syncing" and a mention of Google Drive Sync:** disable or uninstall the old plugin. Sync starts by itself.
+- **"Not syncing" and a mention of Google Drive Sync:** select **Move to Synx** in the Sync panel, or disable or uninstall the old plugin yourself. Sync starts by itself.
 - **Sign-in problems** ("Sign-in needed") are shown in red. Select **Sign in again** in the Sync panel or in settings and confirm the new code; you do not need to sign out first. If the panel says Drive access was not granted, sign in again and allow access to Drive files on Google's page.
 - **"Setup needed":** the vault is not linked to a Drive folder yet, the folder was deleted or moved to the Drive trash, or Synx is waiting for you to confirm syncing with an existing folder. Check **Folder name**, restore the folder from the Drive trash, create it again, or answer "Sync with the existing folder?".
 - **"Synx could not read its settings file":** `data.json` is damaged. Synx never writes over it and keeps a copy as `data.corrupt-<date and time>.json` when it can. At startup, sync waits instead of running with default settings; if the file breaks while Synx runs, sync goes on with the settings in use, but setting changes cannot be saved. Fix the file and select **Reload settings file**, or select **Reset settings** (Settings → Synx).

@@ -85,12 +85,23 @@ First release. Synx is a from-scratch rewrite of the Google Drive Sync plugin
   pasted. The import counts as complete only when nothing is left to bring
   over; then the old sign-in is deleted, and blanked in the old plugin's
   settings file once that plugin is disabled.
+- Moving from Google Drive Sync in one step: when Synx finds the old plugin,
+  it opens a "Move to Synx" window. One button turns the old plugin off, signs
+  in with a code, finds the vault's folder on Google Drive, imports the old
+  files, removes the old plugin's `lastSync` lines and log files (optional, on
+  by default), creates the folder and runs the first sync, with an animation
+  that shows the progress. It asks only what nobody else can answer: the
+  sign-in code, whether to join a folder another device made (the import is
+  then skipped on that device), and a token when the old sign-in is missing.
+  Closing the window does not stop the move; a failed step can be tried again.
+  The last screen offers to uninstall the old plugin. Also available from the
+  Sync panel, the settings and the command "Move from Google Drive Sync".
 
 ### Removed
 
-- The `lastSync` property in notes. Synx never edits note content; a
-  button in the settings ("Remove lastSync properties") removes the properties
-  left by the old plugin.
+- The `lastSync` property in notes. Synx never edits note content; the move
+  to Synx, or a button in the settings ("Remove lastSync properties"), removes
+  the properties left by the old plugin.
 - Force upload and force download commands.
 - Sign-in through the old plugin's token server. The server is used only for
   the one-time import of the old plugin's files.

@@ -39,6 +39,12 @@ export interface SyncHost {
 	legacyPluginEnabled(): boolean;
 	/** The user says the import is not needed (e.g. done on another device). */
 	dismissLegacyImport(): Promise<void>;
+	/** Something is left to move from Google Drive Sync: the old plugin is on, or its files are not imported. */
+	moveWanted(): boolean;
+	/** A move from Google Drive Sync was started and has not finished. */
+	moveActive(): boolean;
+	/** Opens the move from Google Drive Sync (the one under way, or a new one). */
+	openMove(): void;
 	/** Sync could not start (the "blocked" phase is then about that, not the old plugin). */
 	startupFailed(): boolean;
 	/** Tries to start sync again after `startupFailed()`. */

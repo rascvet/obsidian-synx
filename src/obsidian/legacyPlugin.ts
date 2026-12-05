@@ -12,6 +12,10 @@ interface PluginRegistry {
 	plugins?: Record<string, unknown>;
 	manifests?: Record<string, unknown>;
 	enabledPlugins?: unknown;
+	/** Turns a plugin off and saves the list of enabled plugins, like the switch in Community plugins. */
+	disablePluginAndSave?: (id: string) => Promise<unknown>;
+	/** Turns a plugin off and deletes its folder, like Uninstall in Community plugins. */
+	uninstallPlugin?: (id: string) => Promise<unknown>;
 }
 
 function registry(app: App): PluginRegistry | null {
@@ -64,6 +68,36 @@ export async function isLegacyPluginEnabled(app: App): Promise<boolean> {
 	if (loaded && typeof loaded === "object" && loaded[LEGACY_PLUGIN_ID] !== undefined) return true;
 	if (!(await isListedAsEnabled(app, plugins))) return false;
 	return isInstalled(app, plugins);
+}
+
+/** Whether the old plugin is installed in this vault, enabled or not. */
+export async function isLegacyPluginInstalled(app: App): Promise<boolean> {
+	return isInstalled(app, registry(app));
+}
+
+/**
+ * Turns the old plugin off the way its switch in Community plugins does, for
+ * the move to Synx the user started. False when this Obsidian offers no way
+ * to (then the user turns it off), or it is still on afterwards.
+ */
+export async function disableLegacyPlugin(app: App): Promise<boolean> {
+	const plugins = registry(app);
+	if (typeof plugins?.disablePluginAndSave !== "function") return false;
+	await plugins.disablePluginAndSave.call(plugins, LEGACY_PLUGIN_ID);
+	return !(await isLegacyPluginEnabled(app));
+}
+
+/**
+ * Uninstalls the old plugin (deletes its folder, its settings with it) when
+ * the user asks to, after the move. Never while it is enabled. False when this
+ * Obsidian offers no way to, or it is still installed afterwards.
+ */
+export async function uninstallLegacyPlugin(app: App): Promise<boolean> {
+	const plugins = registry(app);
+	if (typeof plugins?.uninstallPlugin !== "function") return false;
+	if (await isLegacyPluginEnabled(app)) return false;
+	await plugins.uninstallPlugin.call(plugins, LEGACY_PLUGIN_ID);
+	return !(await isInstalled(app, registry(app)));
 }
 
 function legacyDataPath(app: App): string {

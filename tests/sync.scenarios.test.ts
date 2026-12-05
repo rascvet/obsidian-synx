@@ -1425,6 +1425,46 @@ describe("joining a folder that already holds files (SEC-M3)", () => {
 	});
 });
 
+describe("looking at the folder without linking it (the move from Google Drive Sync)", () => {
+	it("tells a missing folder, one with files and the linked one apart, and links or uploads nothing", async () => {
+		const clock = new Clock();
+		const server = new FakeDrive(clock);
+		const A = await Device.create({ name: "A", server, clock });
+		const B = await Device.create({ name: "B", server, clock, autoJoin: false });
+		expect(await B.engine.inspect(B.config)).toEqual({ kind: "missing", name: "Vault" });
+		await A.setupRemote();
+		expect(await A.engine.inspect(A.config)).toEqual({ kind: "linked", name: "Vault" });
+		A.write("a.md", "from A");
+		await A.sync();
+		B.write("b.md", "from B");
+		expect(await B.engine.inspect(B.config)).toEqual({
+			kind: "exists",
+			name: "Vault",
+			folderId: server.vaultFolderId(),
+			files: 1,
+			createdTime: expect.any(String) as unknown,
+		});
+		expect(B.state.getBinding()).toBeNull();
+		expect(server.byName("b.md")).toHaveLength(0);
+		expect(B.read("a.md")).toBeNull();
+	});
+
+	it("an empty first listing proves nothing: it says when to look again", async () => {
+		const { clock, server, A, B } = await setup({ b: { autoJoin: false } });
+		A.write("a.md", "from A");
+		await A.sync();
+		// Search has not caught up with A's file yet.
+		server.hideFromListing(onlyId(server, "a.md"), 1);
+		const first = await B.engine.inspect(B.config);
+		expect(first.kind).toBe("checking");
+		const dueAt = first.kind === "checking" ? first.dueAt : 0;
+		expect(dueAt).toBeGreaterThan(clock.now());
+		clock.advance(dueAt - clock.now());
+		expect(await B.engine.inspect(B.config)).toMatchObject({ kind: "exists", files: 1 });
+		expect(B.state.getBinding()).toBeNull();
+	});
+});
+
 describe("the remote vault folder", () => {
 	it("is created under the Synx root folder", async () => {
 		const { server } = await setup();

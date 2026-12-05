@@ -234,9 +234,15 @@ export class SyncView extends ItemView {
 		const importPending = this.host.legacyImportPending();
 		const clientProblem = status.reason === OAUTH_CLIENT_REASON;
 		const settingsProblem = this.host.settingsProblem();
-		if (!needsAttention(status) && status.phase !== "logged-out" && !importPending && !clientProblem && settingsProblem === null) return;
+		const moving = this.host.moveActive();
+		if (!needsAttention(status) && status.phase !== "logged-out" && !importPending && !clientProblem && settingsProblem === null && !moving) return;
 		const section = this.section(root, "Needs your attention");
 		const { controller } = this.host;
+
+		if (moving) {
+			const item = this.item(section, "info", "The move from Google Drive Sync is not finished", "Open it to see where it stands.");
+			this.button(item, "Show the move", () => this.host.openMove(), true);
+		}
 
 		if (status.phase === "blocked") this.renderBlocked(section, status);
 		else if (settingsProblem !== null) {
@@ -257,7 +263,8 @@ export class SyncView extends ItemView {
 						? "The last import left files behind; settings list them and say why."
 						: "Bring them over once so nothing is left behind in the old plugin's folder. Size limits and exclusions apply per device.",
 			);
-			this.button(item, "Open settings", () => this.host.openSettings(), !pluginOn);
+			if (!moving) this.button(item, "Move to Synx", () => this.host.openMove(), true);
+			this.button(item, "Open settings", () => this.host.openSettings());
 			this.button(item, "Not needed", () => {
 				this.host.dismissLegacyImport().catch((error: unknown) => this.showMessage(`Could not save that: ${errorMessage(error)}`));
 			});
@@ -348,6 +355,8 @@ export class SyncView extends ItemView {
 			this.button(item, "Copy debug log", () => void this.host.copyDebugLog());
 		} else {
 			const item = this.item(section, "error", status.message, "Sync starts on its own once that is done.");
+			// The old plugin is what blocks: the move turns it off and takes over from it.
+			if (this.host.legacyPluginEnabled() && !this.host.moveActive()) this.button(item, "Move to Synx", () => this.host.openMove(), true);
 			this.button(item, "Open community plugins", () => this.host.openSettings("community-plugins"));
 		}
 	}
