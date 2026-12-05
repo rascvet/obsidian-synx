@@ -19,6 +19,7 @@ This is the complete user reference for **Synx 0.1.0**. It covers every setting,
 - [Commands](#commands)
 - [Status indicator](#status-indicator)
 - [Sync panel](#sync-panel)
+- [Move to Synx window](#move-to-synx-window)
 - [When Synx syncs](#when-synx-syncs)
 - [How changes are decided](#how-changes-are-decided)
 - [Exclusion rules](#exclusion-rules)
@@ -44,7 +45,8 @@ This is the complete user reference for **Synx 0.1.0**. It covers every setting,
 | Stop syncing on this device only | Settings → Synx → **Sign out** |
 | Withdraw Synx's access for every device | Settings → Synx → **Disconnect Synx from your Google account** |
 | Start comparing from scratch, deleting nothing | Settings → Synx → **Reset sync state** |
-| Bring over files from Google Drive Sync 0.9 | Settings → Synx → **Moving from Google Drive Sync** → **Import files** |
+| Move a vault from Google Drive Sync 0.9 in one step | The [Move to Synx window](#move-to-synx-window): it opens on its own; also **Move to Synx** in the Sync panel or in settings, or command **Move from Google Drive Sync** |
+| Bring over files from Google Drive Sync 0.9 by hand | Settings → Synx → **Moving from Google Drive Sync** → **Import files** |
 
 ## Settings
 
@@ -81,6 +83,7 @@ A change is saved first and takes effect only once it is saved. If saving fails,
 | Advanced | [Debug logging](#debug-logging) | toggle | off | on, off | `debugLogging` |
 | Advanced | [Debug log](#copy-debug-log) | **Copy debug log**, **Copy with file names** | – | – | – |
 | Advanced | [Reset sync state](#reset-sync-state) | button | – | – | – |
+| Moving from Google Drive Sync | [Move to Synx in one step](#move-to-synx-in-one-step) | **Move to Synx** / **Show the move**, only while there is something to move | – | – | – |
 | Moving from Google Drive Sync | [Bring over files from the old plugin](#bring-over-files-from-the-old-plugin) | buttons, token field | – | – | `legacyImport`, `legacyImportSummary`, `legacyImportDetails` |
 | Moving from Google Drive Sync | [Remove old plugin files](#remove-old-plugin-files) | **Clean up** | – | – | – |
 | Moving from Google Drive Sync | [Remove lastSync properties](#remove-lastsync-properties) | **Remove** | – | – | – |
@@ -366,6 +369,20 @@ Consequence: a deletion that had not reached the other side yet is undone. The f
 
 Nothing in normal use requires a reset.
 
+### Move to Synx in one step
+
+- **Section**: Moving from Google Drive Sync
+- **Shown**: while the old plugin is enabled, while the import is pending, or while a move is under way or stopped on a problem
+
+Opens the [Move to Synx window](#move-to-synx-window).
+
+| State | Description | Button |
+|---|---|---|
+| Nothing started | "Turns off Google Drive Sync, signs in, brings over its files and starts syncing. You only enter a sign-in code. The steps below do the same by hand." | **Move to Synx** |
+| A move is under way or stopped | "The move is under way or stopped on a problem. Open it to see where it stands." | **Show the move** |
+
+While this setting is shown, **Import files** below is not highlighted.
+
 ### Bring over files from the old plugin
 
 - **Section**: Moving from Google Drive Sync
@@ -490,6 +507,7 @@ All commands appear in the command palette as "Synx: …". None has a default ho
 | **Sync now** | `synx:sync-now` | only while signed in | Starts a sync at once and clears any waiting after errors. While paused, it runs one sync and sync stays paused. While a sync is running, a new one follows when it ends. Does nothing while the status is **Not syncing**. |
 | **Pause or resume sync** | `synx:toggle-pause` | always | Pauses: a running sync stops at once, also in the middle of a transfer (see [Stopping a sync](#stopping-a-sync)), and nothing starts until you resume. Resumes: a sync starts at once. Ignored while the status is **Not syncing**. A pause lasts until you resume, reload Synx or restart Obsidian. |
 | **Open sync panel** | `synx:open-panel` | always | Opens the [Sync panel](#sync-panel) in the right sidebar, or shows it if it is already open. |
+| **Move from Google Drive Sync** | `synx:move-from-google-drive-sync` | while the old plugin is enabled, the import is pending, or a move is under way | Opens the [Move to Synx window](#move-to-synx-window). |
 | **Review held deletions** | `synx:review-deletions` | only while deletions are on hold | Opens the [deletion review dialog](#deletion-review-dialog). |
 | **Copy debug log (file names hidden)** | `synx:copy-debug-log` | always | Copies the [debug log](#copy-debug-log) with file and folder names replaced by short codes, opens the Sync panel and shows "Debug log copied, with file and folder names replaced by short codes." or "The clipboard is not available." |
 | **Copy debug log with file names** | `synx:copy-debug-log-with-names` | always | Copies the debug log unchanged, opens the Sync panel and shows "Debug log copied, with file names. Check it before sharing it." or "The clipboard is not available." |
@@ -587,8 +605,9 @@ Each item has a title, sometimes a detail line, and buttons.
 | The settings-file message (see [Settings file problems](#settings-file-problems)) | – | **Open settings** | Synx's settings file could not be read at startup (status **Not syncing**). |
 | "Synx's settings file could not be read" | the settings-file message | **Open settings** | The settings file broke while sync was running. |
 | `Sync could not start: <error>` | "Nothing is synced until it starts." | **Try again**, **Copy debug log** | Starting sync failed. |
-| "The old Google Drive Sync plugin is enabled. Disable or uninstall it: two sync plugins would overwrite each other's changes." | "Sync starts on its own once that is done." | **Open community plugins** | The old plugin is enabled in this vault. |
-| "Files from Google Drive Sync are not in Synx yet", or "Some files from Google Drive Sync are not in Synx yet" after an import that left files behind | "Bring them over once so nothing is left behind in the old plugin's folder. Size limits and exclusions apply per device.", "The last import left files behind; settings list them and say why.", or, while the old plugin is enabled, "Bring them over once Google Drive Sync is disabled, so nothing is left behind in the old plugin's folder." | **Open settings**, **Not needed** | The import is pending. |
+| "The move from Google Drive Sync is not finished" | "Open it to see where it stands." | **Show the move** | A move was started and is under way or stopped on a problem. |
+| "The old Google Drive Sync plugin is enabled. Disable or uninstall it: two sync plugins would overwrite each other's changes." | "Sync starts on its own once that is done." | **Move to Synx** (not while a move is under way), **Open community plugins** | The old plugin is enabled in this vault. |
+| "Files from Google Drive Sync are not in Synx yet", or "Some files from Google Drive Sync are not in Synx yet" after an import that left files behind | "Bring them over once so nothing is left behind in the old plugin's folder. Size limits and exclusions apply per device.", "The last import left files behind; settings list them and say why.", or, while the old plugin is enabled, "Bring them over once Google Drive Sync is disabled, so nothing is left behind in the old plugin's folder." | **Move to Synx** (not while a move is under way), **Open settings**, **Not needed** | The import is pending. |
 | "Not signed in to Google Drive" | – | **Open settings** | **Not signed in**. |
 | The sign-in message (see [Status messages](#status-messages)) | "Sign in again with a new code; the code is shown in settings." | **Sign in again** (starts a sign-in and opens settings, where the code is shown) | **Sign-in needed**. |
 | "This Synx build cannot sign in to Google (OAuth client problem). Update Synx or report it." | "This is not something you can fix in settings." | **Copy debug log** | The build's Google client was refused (**Sync error**). |
@@ -650,6 +669,36 @@ Opened by **Review** in the panel or the command **Review held deletions**.
 | **Delete `<N>` files** | The next sync carries out the deletions, with the usual last-moment checks. A file changed meanwhile is not deleted. |
 
 A decision covers only the deletions listed in the dialog. Deletions held after the dialog opened stay on hold. Held deletions are recalculated by every sync. Nothing is deleted while they wait, and all other changes keep syncing.
+
+## Move to Synx window
+
+Moves a vault from Google Drive Sync 0.9 in one go. It opens on its own once per start of Obsidian when Synx finds the old plugin enabled, or when the import is pending and Synx has not synced this vault yet (not in a build without a Google sign-in, and not while `data.json` cannot be read). It can also be opened with **Move to Synx** in the Sync panel or in settings, and with the command **Move from Google Drive Sync**.
+
+At the top, an animation shows pages moving from the old plugin to Synx while a step works. During the import and the first sync, a ring around the Synx logo fills up with the progress. The animation rests while the window waits for you, and a check appears on the Synx logo at the end. With reduced motion turned on in the system, nothing moves: the pages are hidden and the ring and spinners stand still.
+
+**Steps**, ticked off in order:
+
+| Step | What Synx does | Asks you | Result |
+|---|---|---|---|
+| Turn off Google Drive Sync | Turns the old plugin off and saves that, through Obsidian's plugin manager. | If Obsidian offers no way to: "Synx could not turn off Google Drive Sync by itself. Turn it off in Settings → Community plugins; the move goes on by itself once it is off." (**Open community plugins**). The move checks every second. | done |
+| Sign in to Google | Starts a sign-in, as in [Google account](#google-account). Skipped while signed in. | Shows the code, with **Copy code** and **Open Google page**, and how long the code works. | done |
+| Find this vault on Google Drive | Looks for `Synx/<folder name>` without linking it. If Google Drive cannot tell yet whether a folder holds files, it looks again when Google Drive can confirm the listing, at most a minute later. | If the folder holds files: `Synx/<name> already exists on Google Drive (created <date>) and holds <N> files. Another device has probably moved this vault already.` (**Not now**, **Sync with this folder**). | done |
+| Bring over the old plugin's files | Runs the [import](#bring-over-files-from-the-old-plugin) with the stored old sign-in. Skipped after **Sync with this folder** (the import is marked not needed), and when an earlier import was complete or marked not needed. | If this vault has synced with Synx before: "This vault already syncs with Synx. …" (**Skip the import**, **Import**). If no old sign-in is stored, or the old sign-in server or Google Drive refused it: a password field "Old sign-in token" (**Skip the import**, **Open old sign-in page**, **Continue**), with the reason of the last failure. Other failures stop the move. | done; warning when files were left behind, or when you select **Skip the import** at the token question; skipped otherwise |
+| Remove lastSync and the old plugin's logs | Only with **Also remove the old plugin's traces** on. Removes the `lastSync` line as in [Remove lastSync properties](#remove-lastsync-properties), then moves the old plugin's files to the trash as in [Remove old plugin files](#remove-old-plugin-files). | Never | done; warning when notes open in an editor were skipped or something failed; skipped with the switch off |
+| Sync with Synx | Links the folder found, or creates it, and runs one sync. If another device created the folder in the meantime, asks as above. Gives up after 5 changes of the folder in a row. | as above | done; warning when the sync did not finish ("Synx keeps trying; the Sync panel shows how it goes.") |
+
+**Screens**
+
+| Title | Shows | Buttons |
+|---|---|---|
+| Move to Synx | What the move does, the steps, the switch **Also remove the old plugin's traces** (on; turning it off strikes out its step) and "Nothing is overwritten or deleted: …" | **Later**, **Move to Synx** |
+| Moving to Synx | The step at work, its progress, or its question | **Hide**: "You can close this window: the move goes on, and the Synx panel brings it back." |
+| The move stopped | What went wrong, and "The finished steps stay done: Try again goes on from the step that stopped." | **Close**, **Open settings**, **Try again** |
+| Your vault is in Synx | One line per step done, for example `Brought over 12 files from the old plugin (840 already here, 3 kept next to yours as conflict copies).` | **Uninstall Google Drive Sync** (while the old plugin is installed), **Done** |
+
+**Uninstall Google Drive Sync** removes the old plugin through Obsidian's plugin manager, only while it is disabled. If Obsidian offers no way to, the window says "Obsidian did not let Synx uninstall it. Uninstall Google Drive Sync in Settings → Community plugins."
+
+The move belongs to Synx, not to the window: closing the window does not stop it, and opening the window again shows where it is. Disabling or reloading Synx ends it. Start it again from the panel, settings or the command: steps already done finish at once.
 
 ## When Synx syncs
 

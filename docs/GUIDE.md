@@ -32,7 +32,7 @@ After working through this guide, you will be able to:
 - tell from the status indicator whether everything is synced, and find what needs you when it is not;
 - resolve a conflict, review held deletions, and pause sync;
 - keep files out of sync with exclusion rules;
-- move a vault from Google Drive Sync 0.9 without leaving files behind;
+- move a vault from Google Drive Sync 0.9 in one step, without leaving files behind;
 - recover deleted or overwritten files;
 - solve common problems based on the message Synx shows;
 - sign out and remove Synx cleanly.
@@ -556,20 +556,19 @@ Two rules keep this safe:
 ```mermaid
 flowchart TD
     a["Let the old plugin finish syncing on every device"] --> b["Install Synx on the first device"]
-    b --> c["Disable the old plugin"]
-    c --> d["Sign in to Synx with a code"]
-    d --> e["Import the old files once"]
-    e --> f["Create the Synx folder and upload"]
-    f --> g["Other devices: install Synx, disable the old plugin, sign in"]
-    g --> h["Clean up"]
+    b --> c["Move to Synx: select Move to Synx, enter the sign-in code"]
+    c --> d["Other devices: install Synx, Move to Synx, Sync with this folder"]
+    d --> e["Uninstall the old plugin; delete the old folder once you are sure"]
 ```
+
+The **Move to Synx** window does the work for you ([5.3](#53-move-in-one-step)). Sections 5.4 to 5.8 describe each of its steps in detail, and how to do them by hand.
 
 ### 5.1 Prepare
 
 1. On every device that uses the old plugin, open the vault and let the old plugin finish syncing. The old folder on Google Drive then has the latest version of every file.
 2. Back up the vault.
 3. Plan to move all devices in one session. A device that still runs the old plugin syncs only with the old folder, so its changes do not reach your Synx devices, and theirs do not reach it.
-4. **Do not uninstall the old plugin yet.** On its first start, Synx reads the old plugin's settings and sign-in from the old plugin's folder. You only disable the old plugin in step 5.3.
+4. **Do not uninstall the old plugin yet.** On its first start, Synx reads the old plugin's settings and sign-in from the old plugin's folder. The move turns it off for you ([5.3](#53-move-in-one-step)).
 
 ### 5.2 Install Synx on the first device
 
@@ -584,16 +583,56 @@ On its first start, Synx takes over the old plugin's settings. This happens only
 - **the location of the old folder on Google Drive.**
 - **the old plugin's sign-in server addresses,** if it was set up with a server other than its default one. The import uses exactly these addresses and never falls back to the default server.
 
-The old sign-in cannot be used for Synx itself. You sign in to Synx separately, in 5.4.
+The old sign-in cannot be used for Synx itself. You sign in to Synx separately, during the move.
 
 > **Checkpoint**
 >
-> - [ ] The indicator shows **Not syncing** in red, with a dot.
+> - [ ] Synx opens the **Move to Synx** window.
+> - [ ] Behind it, the indicator shows **Not syncing** in red, with a dot.
 > - [ ] The panel says "The old Google Drive Sync plugin is enabled. Disable or uninstall it: two sync plugins would overwrite each other's changes."
 > - [ ] If Synx took over the old sign-in, the panel also says "Files from Google Drive Sync are not in Synx yet".
 > - [ ] If the old plugin had a blacklist, **Settings → Synx → Do not sync** lists `contains:` rules.
 
-### 5.3 Disable the old plugin
+### 5.3 Move in one step
+
+When Obsidian starts and Synx finds Google Drive Sync enabled in the vault, it opens the **Move to Synx** window. It also opens when the old plugin is already disabled but its files are not imported yet, as long as Synx has not synced this vault before.
+
+1. Leave **Also remove the old plugin's traces** on, unless you want to keep the `lastSync` line in your notes and the old plugin's journal and log files for now (see [5.10](#510-clean-up)).
+2. Select **Move to Synx**.
+3. When the window shows a code, select **Open Google page** (or **Copy code** first), sign in with the Google account Synx should use, enter the code and allow access. Synx goes on by itself.
+
+The window ticks off its steps one by one. While it works, pages fly from the old plugin to Synx, and during the import and the first sync the ring around the Synx logo fills up with the progress.
+
+| Step | What Synx does | When it asks you |
+|---|---|---|
+| Turn off Google Drive Sync | Turns the old plugin off and saves that, as in [5.4](#54-disable-the-old-plugin). | Only if Obsidian does not let it: select **Open community plugins** and turn the old plugin off. The move goes on by itself. |
+| Sign in to Google | Shows a sign-in code, as in [1.2](#12-sign-in-with-a-code). Skipped if Synx is signed in already. | Enter the code on Google's page. |
+| Find this vault on Google Drive | Looks for `Synx/<folder name>` without linking anything yet. While Google Drive is still listing a new folder, it checks again a moment later. | If the folder exists and holds files: another device moved this vault already (see below). |
+| Bring over the old plugin's files | Imports, as in [5.6](#56-import-the-old-files), with the old sign-in Synx took over. | If that sign-in is missing or refused, and if Synx has synced this vault before ("This vault already syncs with Synx…"). |
+| Remove lastSync and the old plugin's logs | Only with the switch on. Removes the `lastSync` line from every note and moves the journal and log files to the trash, as in [5.10](#510-clean-up). Notes open in an editor keep the line. | Never |
+| Sync with Synx | Creates `Synx/<folder name>`, or links the folder it found, and runs the first sync. | If another device created the folder in the meantime. |
+
+**If another device moved this vault already.** The window says `Synx/<name> already exists on Google Drive (created <date>) and holds <N> files.` Select **Sync with this folder** to join it, as in [2.2](#22-connect-to-the-same-folder): nothing is deleted, and files that differ are kept twice. The import is then skipped on this device: the first device brought the old files over, and importing them again would bring back files deleted there since. **Not now** stops the move. To use another folder, change **Folder name** in settings, then select **Try again**.
+
+**If the old sign-in is missing or refused.** The window asks for a token. Select **Open old sign-in page**, sign in with the Google account the old plugin used, copy the token the page shows, paste it into **Old sign-in token** and select **Continue**. After a refusal you can also leave the field empty to try the stored sign-in again. **Skip the import** goes on without the old files; you can import them later in settings ([5.6](#56-import-the-old-files)).
+
+**While it runs** you can select **Hide**. The move goes on, and the Sync panel shows "The move from Google Drive Sync is not finished" with **Show the move**. If a step fails, the window is titled **The move stopped** and says what went wrong. Select **Try again** to go on from the step that stopped; finished steps stay done.
+
+**At the end** the window is titled **Your vault is in Synx** and lists what each step did, for example `Brought over 12 files from the old plugin (840 already here, 3 kept next to yours as conflict copies).` If some files could not be brought over, that line says how many, and settings list them ([5.7](#57-read-the-result)). Select **Uninstall Google Drive Sync** to remove the old plugin from this vault, then **Done**.
+
+If you select **Later**, start the move from the Sync panel (**Move to Synx**), from **Settings → Synx → Moving from Google Drive Sync → Move to Synx in one step**, or with the command **Move from Google Drive Sync**.
+
+> **Checkpoint**
+>
+> - [ ] The window is titled **Your vault is in Synx**.
+> - [ ] The indicator shows **Synced**.
+> - [ ] On Google Drive, **My Drive → Synx → *vault name*** contains your files.
+
+Then move the other devices ([5.9](#59-move-the-other-devices)).
+
+### 5.4 Disable the old plugin
+
+Sections 5.4 to 5.8 describe the move's steps one by one, for doing them by hand or when you want the details.
 
 In the panel, select **Open community plugins**, then turn off **Google Drive Sync**. Synx checks every few seconds and starts on its own; you do not need to restart Obsidian.
 
@@ -601,11 +640,11 @@ In the panel, select **Open community plugins**, then turn off **Google Drive Sy
 >
 > - [ ] Within a few seconds, the indicator changes from **Not syncing** to **Not signed in**.
 
-### 5.4 Sign in to Synx
+### 5.5 Sign in to Synx
 
 Sign in as in [1.2](#12-sign-in-with-a-code). Usually you use the same Google account as the old plugin, but you do not have to.
 
-### 5.5 Import the old files
+### 5.6 Import the old files
 
 Go to **Settings → Synx → Moving from Google Drive Sync → Bring over files from the old plugin**. While the import is pending, this section appears near the top.
 
@@ -640,14 +679,14 @@ It reads every folder named like this vault inside any `obsidian` folder on Goog
 | A file | A file whose name differs only in upper and lower case | Compared with your file, as above: left alone if equal, otherwise kept next to it as a conflict copy |
 | An empty file, or one with only the old `lastSync` block | A file with content | Ignored ("empty ignored") |
 | Several versions of one name | Missing | The newest version with content becomes the file. Older, different ones become conflict copies. A version that repeats another is placed only once |
-| Excluded, too large, unsafe name, or Google Docs file | | Not brought over, or skipped (see [5.6](#56-read-the-result)) |
+| Excluded, too large, unsafe name, or Google Docs file | | Not brought over, or skipped (see [5.7](#57-read-the-result)) |
 
 The import follows your exclusion rules and size limit, so adjust them first if you need to. Running the import again is safe: versions that were already imported are recognized by their content.
 
 > **Note**
 > In the import, **your** file stays in place and the old plugin's version becomes the copy. In normal sync conflicts it is the other way round (see [3.3](#33-conflicts)).
 
-### 5.6 Read the result
+### 5.7 Read the result
 
 When the import finishes, the section shows a summary, for example:
 
@@ -695,26 +734,27 @@ If you disable or reload Synx while the import runs, it stops and says "Synx was
 > - [ ] **Details** lists no failed files and no files that were not brought over.
 > - [ ] You have looked at the conflict copies and the added files from the import.
 
-### 5.7 Create the Synx folder
+### 5.8 Create the Synx folder
 
 Create the folder as in [1.3](#13-choose-the-folder-name) and [1.4](#14-create-the-folder-and-run-the-first-sync). The first sync uploads the whole vault, including the imported files.
 
-You can also create the folder before you import. The order of 5.5 and 5.7 does not matter.
+You can also create the folder before you import. The order of 5.6 and 5.8 does not matter.
 
 > **Checkpoint**
 >
 > - [ ] The indicator shows **Synced**.
 > - [ ] On Google Drive, **My Drive → Synx → *vault name*** contains your files.
 
-### 5.8 Move the other devices
+### 5.9 Move the other devices
 
 On each other device:
 
 1. Install Synx, keeping the old plugin installed for now.
-2. Disable the old plugin.
-3. Sign in to Synx with the same Google account as on the first device.
-4. Check that the folder name matches, as in [2.2](#22-connect-to-the-same-folder). When the panel asks **Sync with the existing folder?**, select **Sync with this folder**.
-5. In the panel, select **Not needed** next to "Files from Google Drive Sync are not in Synx yet". The first device already imported the files. Importing again is safe, but not needed.
+2. Check that the folder name matches the first device's, as in [2.2](#22-connect-to-the-same-folder). Synx looks for `Synx/<folder name>`; with another name, the move would create a second folder.
+3. In the **Move to Synx** window, select **Move to Synx** and sign in with the same Google account as on the first device.
+4. When the window says the folder already exists, select **Sync with this folder**. The move skips the import here, because the first device already brought the files over.
+
+By hand instead: disable the old plugin, sign in, check the folder name, and when the panel asks **Sync with the existing folder?**, select **Sync with this folder**. Then select **Not needed** next to "Files from Google Drive Sync are not in Synx yet" in the panel. Importing again is safe, but not needed.
 
 The first sync on each device is a safe first sync ([2.3](#23-what-the-first-sync-does)). Files are linked by their content, and different versions are kept twice.
 
@@ -723,9 +763,11 @@ The first sync on each device is a safe first sync ([2.3](#23-what-the-first-syn
 > - [ ] Every device shows **Synced**.
 > - [ ] No device has Google Drive Sync enabled.
 
-### 5.9 Clean up
+### 5.10 Clean up
 
 Clean up only after all devices use Synx.
+
+With **Also remove the old plugin's traces** on, the move already did steps 1 and 2 on each device it ran on, and its last screen offered step 3.
 
 Both clean-up buttons below cannot be selected while Google Drive Sync is enabled on the device: it still uses its files, and it would add the properties back.
 
@@ -913,7 +955,7 @@ The panel and **Settings → Synx → Google Drive folder** show `Synx/<name> al
 #### Not syncing: "The old Google Drive Sync plugin is enabled. ..."
 
 - **Cause:** Google Drive Sync is still enabled in this vault.
-- **Fix:** select **Open community plugins** and turn it off, or uninstall it. Sync starts on its own within a few seconds ([5.3](#53-disable-the-old-plugin)).
+- **Fix:** select **Move to Synx** to move over in one step ([5.3](#53-move-in-one-step)), or select **Open community plugins** and turn it off, or uninstall it. Sync starts on its own within a few seconds ([5.4](#54-disable-the-old-plugin)).
 
 #### Not syncing: "Sync could not start: ..."
 
@@ -1000,7 +1042,7 @@ These messages appear in **Settings → Synx → Account**.
 #### "Files from Google Drive Sync are not in Synx yet"
 
 - **Cause:** Synx took over the old plugin's sign-in, but has not imported its files. After an import that left files behind, the entry reads "Some files from Google Drive Sync are not in Synx yet".
-- **Fix:** on one device, select **Open settings** and import the files ([5.5](#55-import-the-old-files)). On the other devices, select **Not needed**.
+- **Fix:** on one device, select **Move to Synx** ([5.3](#53-move-in-one-step)), or **Open settings** and import the files ([5.6](#56-import-the-old-files)). On the other devices, select **Not needed**, or move them with **Move to Synx**: it skips the import when it joins the first device's folder.
 
 #### "Paused: keeps changing after every download"
 
@@ -1057,7 +1099,7 @@ The reason codes in the first message are:
 | `No folder "<vault>" from the old plugin was found in that Google account. Was the old plugin signed in with another account, or was the vault renamed?` | The old sign-in belongs to another Google account, or the vault was renamed after the old plugin last synced | Get a token while signed in with the account the old plugin used. If the vault was renamed, rename the folder `obsidian/<old name>` on Google Drive to the vault's current name, then import again |
 | "Synx was turned off or reloaded during the import. Run it again to finish." | Synx was disabled or reloaded while the import ran | Run it again |
 | "Import failed: ..." | Another error | Select **Import files** again. If it repeats, report it |
-| Summary ends with "It stopped before the end: run it again to finish." or "Some files are not here yet (see the list). ..." | The import was interrupted, or some files failed or were not brought over | Fix what the details say, then select **Import files** again. Imported files are recognized and not copied twice ([5.6](#56-read-the-result)) |
+| Summary ends with "It stopped before the end: run it again to finish." or "Some files are not here yet (see the list). ..." | The import was interrupted, or some files failed or were not brought over | Fix what the details say, then select **Import files** again. Imported files are recognized and not copied twice ([5.7](#57-read-the-result)) |
 
 ### 7.6 "It did not sync"
 

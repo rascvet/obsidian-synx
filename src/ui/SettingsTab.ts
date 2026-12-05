@@ -312,6 +312,8 @@ export class SyncSettingsTab extends PluginSettingTab {
 				legacy.server,
 				legacy.signInUrl,
 				this.importRunning,
+				host.moveActive(),
+				host.moveWanted(),
 			]),
 		};
 	}
@@ -947,6 +949,24 @@ export class SyncSettingsTab extends PluginSettingTab {
 		const info = host.legacyImportInfo();
 		new Setting(el).setName("Moving from Google Drive Sync").setHeading();
 
+		// The one-step move first; the separate steps below stay for doing it by hand.
+		const offerMove = host.moveActive() || host.moveWanted();
+		if (offerMove) {
+			new Setting(el)
+				.setName("Move to Synx in one step")
+				.setDesc(
+					host.moveActive()
+						? "The move is under way or stopped on a problem. Open it to see where it stands."
+						: "Turns off Google Drive Sync, signs in, brings over its files and starts syncing. You only enter a sign-in code. The steps below do the same by hand.",
+				)
+				.addButton((b) =>
+					b
+						.setButtonText(host.moveActive() ? "Show the move" : "Move to Synx")
+						.setCta()
+						.onClick(() => host.openMove()),
+				);
+		}
+
 		const importer = new Setting(el)
 			.setName("Bring over files from the old plugin")
 			.setDesc(
@@ -1006,7 +1026,7 @@ export class SyncSettingsTab extends PluginSettingTab {
 		}
 		importer.addButton((b) => {
 			b.setButtonText(info.state === "done" ? "Import again" : "Import files");
-			if (info.state === "pending" && !blocked) b.setCta();
+			if (info.state === "pending" && !blocked && !offerMove) b.setCta();
 			b.setDisabled(blocked !== null || this.importRunning);
 			b.onClick(() => void this.runImport(info, say));
 		});

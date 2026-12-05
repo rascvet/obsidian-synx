@@ -73,6 +73,22 @@ export interface CycleResult {
 	joinPending?: boolean;
 }
 
+/**
+ * Where this vault stands on Google Drive, as `SyncEngine.inspect` and the
+ * folder link see it.
+ * - `linked`: this device syncs with the folder already.
+ * - `missing`: there is no folder for this vault yet.
+ * - `exists`: a folder for this vault exists and holds `files` files (0 only
+ *   once a listing confirmed it is empty).
+ * - `checking`: a folder exists, but its first listing came back empty, which
+ *   proves nothing yet (search lags); ask again from `dueAt`.
+ */
+export type RemoteInspection =
+	| { kind: "linked"; name: string }
+	| { kind: "missing"; name: string }
+	| { kind: "exists"; name: string; folderId: string; files: number; createdTime: string }
+	| { kind: "checking"; name: string; dueAt: number };
+
 /** Locks of abandoned requests (see EngineDeps.locks). */
 export class LockRegistry {
 	readonly paths = new Map<string, Lock>();
@@ -168,7 +184,7 @@ const UPDATE_CHECK_MAX_MS = 7 * 24 * 3_600_000;
  * Thrown by bind while a first link waits for a listing that can tell
  * whether the folder holds files (see CycleResult.joinPending).
  */
-class JoinCheckPending extends Error {
+export class JoinCheckPending extends Error {
 	constructor(readonly dueAt: number) {
 		super("Waiting for a listing that confirms whether the remote folder holds files");
 	}
@@ -460,6 +476,29 @@ export class SyncEngine {
 		}
 		this.bindingVerified = true;
 		return binding;
+	}
+
+	/**
+	 * Where this vault stands on Google Drive, without linking or creating
+	 * anything. The move from Google Drive Sync decides from it whether this is
+	 * the first device to move (no folder, or an empty one) or another device
+	 * moved already (the folder holds files). Lists a found folder through the
+	 * remote index, like `confirmJoin`, so the cycle after a link does not list
+	 * it again.
+	 */
+	async inspect(config: EngineConfig): Promise<RemoteInspection> {
+		await this.ensureIdentity(config);
+		const { drive, state, remote } = this.deps;
+		const name = effectiveRemoteName(config.remoteVaultName, config.vaultName);
+		const current = state.getBinding();
+		if (current && current.vaultFolderName === name && isLiveFolder(await drive.getFile(current.vaultFolderId))) return { kind: "linked", name };
+		const found = await this.discover(name, null);
+		if (!found) return { kind: "missing", name };
+		await remote.refresh(found.vault.id, name);
+		const files = remote.size;
+		const dueAt = remote.confirmableAt;
+		if (files === 0 && !remote.confirmed && dueAt !== null) return { kind: "checking", name, dueAt };
+		return { kind: "exists", name, folderId: found.vault.id, files, createdTime: found.vault.createdTime ?? "" };
 	}
 
 	/**

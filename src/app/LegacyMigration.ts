@@ -61,7 +61,20 @@ export function markLegacyRefusals(refresher: Refresher): Refresher {
 	};
 }
 
-export type LegacyImportOutcome = { ok: true; complete: boolean } | { ok: false; message: string };
+/** How many of the old plugin's files went where in one import. */
+export interface ImportCounts {
+	/** Files found in the old plugin's folder. */
+	found: number;
+	added: number;
+	/** Different from the file here: saved next to it as a conflict copy. */
+	keptBoth: number;
+	/** Already here with the same content (or only the old `lastSync` line differs). */
+	identical: number;
+	/** Not brought over yet: failed, or skipped for a reason the user can fix. */
+	left: number;
+}
+
+export type LegacyImportOutcome = { ok: true; complete: boolean; counts: ImportCounts } | { ok: false; message: string };
 
 /** What the settings show about the import. */
 export interface LegacyImportInfo {
@@ -208,7 +221,14 @@ export class LegacyMigration {
 		if (complete) deps.tokens.set("");
 		deps.onChange();
 		if (complete) await deps.forgetPluginToken?.();
-		return { ok: true, complete };
+		const counts: ImportCounts = {
+			found: result.total,
+			added: result.added,
+			keptBoth: result.keptBoth.length,
+			identical: result.identical,
+			left: open.length + result.failed.length,
+		};
+		return { ok: true, complete, counts };
 	}
 
 	private cutShort(): LegacyImportOutcome {

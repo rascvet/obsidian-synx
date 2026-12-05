@@ -8,11 +8,12 @@ documents and the code that implements it.
 Records 0001-0016 were decided during the from-scratch rewrite of Google
 Drive Sync into Synx. Records 0017-0019 came out of the final review and the
 two rounds of fixes after it, which also added dated update sections to
-several earlier records. All of them were written down on 2026-12-05, while
+several earlier records. Record 0020 added the one-step move from the old
+plugin before the first release. All of them were written down on 2026-12-05, while
 preparing the first release (0.1.0). The date in each record is the day it was
 recorded, not the day each question was first discussed. The
 detailed reasoning, in Russian, is in [PLAN.md](../PLAN.md) (design; the
-amendments A1-A24 in its section 10 override earlier sections),
+amendments A1-A25 in its section 10 override earlier sections),
 [SLA.md](../SLA.md) (guarantees I1-I12) and [AUDIT.md](../AUDIT.md) (what was
 wrong with the old plugin). Where those documents and the code disagree, the
 code is authoritative, and the records follow the code.
@@ -40,6 +41,7 @@ code is authoritative, and the records follow the code.
 | [0017](0017-durable-rechecks-with-in-flight-journal.md) | Durable re-checks of uploads and trashes, with an in-flight journal | Accepted | 2026-12-05 |
 | [0018](0018-sign-out-this-device-disconnect-all-devices.md) | Sign out on this device, disconnect for every device; sign-ins never in `data.json` | Accepted | 2026-12-05 |
 | [0019](0019-ask-before-joining-existing-folder.md) | Ask before the first link joins an existing folder | Accepted | 2026-12-05 |
+| [0020](0020-one-step-move-from-google-drive-sync.md) | Move from Google Drive Sync in one step | Accepted | 2026-12-05 |
 
 How the records relate:
 
@@ -72,6 +74,12 @@ How the records relate:
   of [0005](0005-changes-api-with-confirmed-listings.md), and binds the
   approval to the device as [0012](0012-state-bound-to-device-account-client-folder.md)
   binds the state.
+- [0020](0020-one-step-move-from-google-drive-sync.md) (the move in one step)
+  puts the sign-in of [0008](0008-own-oauth-client-device-flow.md), the import
+  of [0009](0009-one-time-import-through-old-server.md) and the question of
+  [0019](0019-ask-before-joining-existing-folder.md) in a safe order behind
+  one button, in a window rather than a notice
+  ([0010](0010-persistent-status-ui-no-notifications.md)).
 
 ## Statuses
 

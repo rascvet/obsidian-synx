@@ -105,7 +105,7 @@ afterEach(() => {
 describe("LegacyMigration.run", () => {
 	it("marks the import done and drops the old sign-in only when nothing was left behind", async () => {
 		const w = setup();
-		expect(await w.migration.run(null, () => undefined)).toEqual({ ok: true, complete: true });
+		expect(await w.migration.run(null, () => undefined)).toMatchObject({ ok: true, complete: true });
 		expect(w.settings.legacyImport).toBe("done");
 		expect(w.token()).toBe("");
 		// The old plugin's own copy of the sign-in goes too.
@@ -120,7 +120,7 @@ describe("LegacyMigration.run", () => {
 		async (reason) => {
 			const w = setup();
 			w.answer(() => Promise.resolve(result({ skipped: [{ path: "big.mp4", reason }] })));
-			expect(await w.migration.run(null, () => undefined)).toEqual({ ok: true, complete: false });
+			expect(await w.migration.run(null, () => undefined)).toMatchObject({ ok: true, complete: false });
 			expect(w.settings.legacyImport).toBe("pending");
 			expect(w.token()).toBe("1//old-token");
 			expect(w.calls.forgets).toBe(0);
@@ -134,7 +134,7 @@ describe("LegacyMigration.run", () => {
 	it.each(["unsyncable", "internal", "hidden", "traversal"] as const)("completes despite a %s skip (nothing to bring over)", async (reason) => {
 		const w = setup();
 		w.answer(() => Promise.resolve(result({ skipped: [{ path: "x", reason }] })));
-		expect(await w.migration.run(null, () => undefined)).toEqual({ ok: true, complete: true });
+		expect(await w.migration.run(null, () => undefined)).toMatchObject({ ok: true, complete: true });
 		expect(w.settings.legacyImport).toBe("done");
 		expect(w.settings.legacyImportDetails).toContain(`x: skipped – ${reason === "internal" ? "the old plugin's own sync journal" : reason === "unsyncable" ? "Google Docs file or no checksum" : reason === "hidden" ? "hidden file" : "unsafe name"}`);
 	});
@@ -142,11 +142,11 @@ describe("LegacyMigration.run", () => {
 	it("stays pending after failures or a stop", async () => {
 		const w = setup();
 		w.answer(() => Promise.resolve(result({ failed: [{ path: "bad.md", message: "checksum" }] })));
-		expect(await w.migration.run(null, () => undefined)).toEqual({ ok: true, complete: false });
+		expect(await w.migration.run(null, () => undefined)).toMatchObject({ ok: true, complete: false });
 		expect(w.settings.legacyImport).toBe("pending");
 		expect(w.settings.legacyImportDetails[0]).toBe("bad.md: failed – checksum");
 		w.answer(() => Promise.resolve(result({ stopped: true })));
-		expect(await w.migration.run(null, () => undefined)).toEqual({ ok: true, complete: false });
+		expect(await w.migration.run(null, () => undefined)).toMatchObject({ ok: true, complete: false });
 		expect(w.settings.legacyImportSummary).toContain("run it again to finish");
 	});
 

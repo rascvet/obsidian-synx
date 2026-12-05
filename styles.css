@@ -358,3 +358,484 @@ details.synx-section > summary {
 	outline-offset: 1px;
 }
 
+
+/* ---------------------------------------------------------------- move from Google Drive Sync */
+
+/*
+ * The window's one moving picture: files travel from the old plugin to Synx
+ * while a step works, a ring around the Synx logo fills with the progress, and
+ * a check pops up at the end. It rests while the move waits for the user.
+ */
+
+@property --synx-move-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0turn;
+}
+
+.synx-move-hero {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-2);
+	padding: var(--size-4-3) var(--size-4-1) var(--size-4-4);
+}
+
+.synx-move-device {
+	flex: none;
+	width: 96px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--size-4-2);
+	transition: opacity 400ms ease;
+}
+
+.synx-move-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	text-align: center;
+	line-height: 1.3;
+}
+
+.synx-move-old .synx-move-icon {
+	width: 56px;
+	height: 56px;
+	display: grid;
+	place-items: center;
+	border-radius: 14px;
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+}
+
+.synx-move-old .synx-move-icon svg {
+	width: 28px;
+	height: 28px;
+}
+
+.synx-move-hero.is-done .synx-move-old {
+	opacity: 0.45;
+}
+
+.synx-move-badge {
+	position: relative;
+	width: 56px;
+	height: 56px;
+}
+
+.synx-move-logo svg {
+	display: block;
+	width: 56px;
+	height: 56px;
+}
+
+.synx-move-logo-bg {
+	fill: #6a4cdf;
+}
+
+.synx-move-logo-arrows path {
+	fill: none;
+	stroke: #ffffff;
+	stroke-width: 7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.synx-move-logo-dot {
+	fill: #ffffff;
+	fill-opacity: 0.9;
+}
+
+.synx-move-hero.is-failed .synx-move-logo {
+	filter: grayscale(0.7);
+	opacity: 0.7;
+}
+
+/* A rounded-square ring around the logo, drawn as a masked conic gradient. */
+.synx-move-ring {
+	position: absolute;
+	inset: -6px;
+	padding: 3px;
+	border-radius: 19px;
+	opacity: 0;
+	transition: opacity 300ms ease;
+	background: conic-gradient(from var(--synx-move-angle), transparent 0 62%, var(--interactive-accent) 100%);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+}
+
+.synx-move-hero.is-running .synx-move-ring {
+	opacity: 1;
+	animation: synx-move-orbit 1.4s linear infinite;
+}
+
+.synx-move-hero.is-running.is-determinate .synx-move-ring {
+	animation: none;
+	background: conic-gradient(var(--interactive-accent) calc(var(--synx-move-progress, 0) * 1turn), var(--background-modifier-border) 0);
+}
+
+.synx-move-hero.is-done .synx-move-ring {
+	opacity: 1;
+	background: var(--interactive-accent);
+}
+
+@keyframes synx-move-orbit {
+	to {
+		--synx-move-angle: 1turn;
+	}
+}
+
+.synx-move-check {
+	position: absolute;
+	right: -9px;
+	bottom: -9px;
+	width: 24px;
+	height: 24px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background-color: var(--color-green);
+	color: #ffffff;
+	box-shadow: 0 0 0 3px var(--background-primary);
+	transform: scale(0);
+}
+
+.synx-move-check svg {
+	width: 15px;
+	height: 15px;
+	stroke-width: 3;
+}
+
+.synx-move-hero.is-done .synx-move-check {
+	animation: synx-move-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms forwards;
+}
+
+@keyframes synx-move-pop {
+	from {
+		transform: scale(0);
+	}
+	to {
+		transform: scale(1);
+	}
+}
+
+/* The path between the two: dashed while the move is under way, solid once it is done. */
+.synx-move-track {
+	position: relative;
+	flex: 1;
+	min-width: 60px;
+	height: 56px;
+}
+
+.synx-move-track::before {
+	content: "";
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	top: 50%;
+	border-top: 2px dashed var(--background-modifier-border);
+	transition: border-color 400ms ease;
+}
+
+.synx-move-hero.is-done .synx-move-track::before {
+	border-top-style: solid;
+	border-color: var(--interactive-accent);
+}
+
+.synx-move-hero.is-failed .synx-move-track::before {
+	border-color: var(--text-error);
+}
+
+/* Little pages flying across, one after another. */
+.synx-move-packet {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 12px;
+	height: 15px;
+	margin-top: -8px;
+	border-radius: 2px 5px 2px 2px;
+	background-color: var(--interactive-accent);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+	opacity: 0;
+	visibility: hidden;
+	animation: synx-move-fly 2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite paused;
+}
+
+.synx-move-packet:nth-child(2) {
+	animation-delay: 0.5s;
+}
+
+.synx-move-packet:nth-child(3) {
+	animation-delay: 1s;
+}
+
+.synx-move-packet:nth-child(4) {
+	animation-delay: 1.5s;
+}
+
+.synx-move-hero.is-running .synx-move-packet {
+	visibility: visible;
+	animation-play-state: running;
+}
+
+@keyframes synx-move-fly {
+	0% {
+		left: 0;
+		opacity: 0;
+		transform: translateY(0) scale(0.6) rotate(-10deg);
+	}
+	15% {
+		opacity: 1;
+	}
+	50% {
+		transform: translateY(-14px) scale(1) rotate(0deg);
+	}
+	85% {
+		opacity: 1;
+	}
+	100% {
+		left: calc(100% - 12px);
+		opacity: 0;
+		transform: translateY(0) scale(0.6) rotate(10deg);
+	}
+}
+
+.synx-move-lead p {
+	margin: 0 0 var(--size-4-3);
+}
+
+.synx-move-lead:empty {
+	display: none;
+}
+
+/* The steps: a list that ticks itself off. */
+.synx-move-steps {
+	list-style: none;
+	margin: 0 0 var(--size-4-3);
+	padding: 0;
+	display: grid;
+	gap: var(--size-4-2);
+}
+
+.synx-move-step {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.synx-move-step.is-active,
+.synx-move-step.is-done,
+.synx-move-step.is-warning,
+.synx-move-step.is-failed {
+	color: var(--text-normal);
+}
+
+.synx-move-step.is-active {
+	font-weight: var(--font-semibold);
+}
+
+.synx-move-step.is-off .synx-move-step-label,
+.synx-move-step.is-skipped .synx-move-step-label {
+	text-decoration: line-through;
+	color: var(--text-faint);
+}
+
+.synx-move-step-state {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.synx-move-mark {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	border: 2px solid var(--background-modifier-border);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.synx-move-step.is-active .synx-move-mark {
+	border-color: var(--interactive-accent);
+	border-right-color: transparent;
+	animation: synx-spin 0.9s linear infinite;
+}
+
+.synx-move-step.is-done .synx-move-mark {
+	background-color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.synx-move-step.is-skipped .synx-move-mark {
+	color: var(--text-faint);
+}
+
+.synx-move-step.is-warning .synx-move-mark {
+	background-color: var(--color-orange);
+	border-color: var(--color-orange);
+	color: #ffffff;
+}
+
+.synx-move-step.is-failed .synx-move-mark {
+	background-color: var(--text-error);
+	border-color: var(--text-error);
+	color: #ffffff;
+}
+
+/* What the running step shows, or asks. */
+.synx-move-body {
+	min-height: 3.5em;
+}
+
+.synx-move-body p {
+	margin: 0 0 var(--size-4-2);
+}
+
+.synx-move-working {
+	color: var(--text-muted);
+}
+
+.synx-move-code {
+	margin: var(--size-4-2) 0;
+	padding: var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+	font-family: var(--font-monospace);
+	font-size: 1.9em;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	text-align: center;
+	user-select: all;
+}
+
+.synx-move-bar {
+	height: 6px;
+	margin-top: var(--size-4-2);
+	border-radius: 3px;
+	background-color: var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.synx-move-bar-fill {
+	height: 100%;
+	width: calc(var(--synx-move-progress, 0) * 100%);
+	border-radius: inherit;
+	background-color: var(--interactive-accent);
+	transition: width 300ms ease;
+}
+
+.synx-move-bar-fill.is-indeterminate {
+	width: 30%;
+	animation: synx-move-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes synx-move-slide {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(340%);
+	}
+}
+
+.synx-move-token {
+	width: 100%;
+	margin: var(--size-4-1) 0 0;
+}
+
+.synx-move-error {
+	margin-bottom: var(--size-4-2);
+}
+
+.synx-move-summary {
+	list-style: none;
+	margin: 0 0 var(--size-4-2);
+	padding: 0;
+	display: grid;
+	gap: var(--size-4-2);
+}
+
+.synx-move-summary li {
+	position: relative;
+	padding-left: 1.5em;
+}
+
+.synx-move-summary li::before {
+	position: absolute;
+	left: 0;
+	font-weight: 700;
+}
+
+.synx-move-summary li.is-ok::before {
+	content: "✓";
+	color: var(--interactive-accent);
+}
+
+.synx-move-summary li.is-info::before {
+	content: "•";
+	color: var(--text-muted);
+}
+
+.synx-move-summary li.is-warning::before {
+	content: "!";
+	color: var(--color-orange);
+}
+
+.synx-move-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-3);
+}
+
+.synx-move-footer {
+	margin-top: var(--size-4-3);
+	padding-top: var(--size-4-2);
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.synx-move-footer .synx-move-buttons {
+	margin-top: var(--size-4-2);
+}
+
+.synx-move-hint:empty {
+	display: none;
+}
+
+@media (max-width: 420px) {
+	.synx-move-device {
+		width: 76px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.synx-move-packet {
+		display: none;
+	}
+
+	.synx-move-hero.is-running .synx-move-ring,
+	.synx-move-step.is-active .synx-move-mark,
+	.synx-move-bar-fill.is-indeterminate {
+		animation: none;
+	}
+
+	.synx-move-hero.is-done .synx-move-check {
+		animation: none;
+		transform: scale(1);
+	}
+}

@@ -1,6 +1,7 @@
 import { MarkdownView, Platform, Plugin, TFile, TFolder, TextFileView, apiVersion, normalizePath, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { AccountSession } from "./app/AccountSession";
 import { LegacyMigration, markLegacyRefusals, type LegacyImportInfo, type LegacyImportOutcome } from "./app/LegacyMigration";
+import { MoveFlow } from "./app/MoveFlow";
 import { SignInFlow, type SignInState } from "./app/SignInFlow";
 import { PathAnonymizer } from "./app/debugLog";
 import { readSettingsFile, settingsProblemMessage } from "./app/settingsFile";
@@ -14,7 +15,16 @@ import { FOLDER_MIME } from "./drive/mime";
 import { errorMessage, toSyncError } from "./net/errors";
 import { ObsidianHttpClient } from "./net/obsidianHttp";
 import { cleanLegacyFiles, removeLegacyLastSync, type LastSyncRemoval } from "./obsidian/legacyCleanup";
-import { LEGACY_PLUGIN_ID, LEGACY_PLUGIN_NAME, clearLegacyPluginToken, isLegacyPluginEnabled, readLegacySettings } from "./obsidian/legacyPlugin";
+import {
+	LEGACY_PLUGIN_ID,
+	LEGACY_PLUGIN_NAME,
+	clearLegacyPluginToken,
+	disableLegacyPlugin,
+	isLegacyPluginEnabled,
+	isLegacyPluginInstalled,
+	readLegacySettings,
+	uninstallLegacyPlugin,
+} from "./obsidian/legacyPlugin";
 import { ObsidianVault, PluginStorage } from "./obsidian/ObsidianVault";
 import { RefreshTokenStore, getInstallId, secretIdFor, type TokenStorageKind } from "./obsidian/secrets";
 import { EditorFocus, ExpectedEvents, HotPaths, outermostFolders } from "./obsidian/vaultEvents";
@@ -26,11 +36,12 @@ import { LocalScanner } from "./sync/LocalScanner";
 import { RemoteIndex } from "./sync/RemoteIndex";
 import { StateStore, type RemoteBinding } from "./sync/StateStore";
 import { SyncController, type SyncStatus } from "./sync/SyncController";
-import { ROOT_FOLDER_NAME, SyncEngine, type EngineConfig } from "./sync/SyncEngine";
+import { JoinCheckPending, ROOT_FOLDER_NAME, SyncEngine, type EngineConfig, type RemoteInspection } from "./sync/SyncEngine";
 import { sleep } from "./util/async";
 import { Logger } from "./util/logger";
 import type { SettingsFocus, StatusListener } from "./ui/host";
 import { DeletionReviewModal } from "./ui/modals";
+import { MoveModal } from "./ui/MoveModal";
 import { SyncSettingsTab, type ActionResult, type SettingsHost } from "./ui/SettingsTab";
 import { StatusIndicator } from "./ui/StatusIndicator";
 import { SYNC_VIEW_TYPE, SyncView } from "./ui/SyncView";
@@ -110,6 +121,16 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 	private legacyPluginActive = false;
 	private legacyCheckedAt = 0;
 	private pendingFocus: SettingsFocus | null = null;
+	/** The move from Google Drive Sync of this session, once opened (it outlives its window). */
+	private move: MoveFlow | null = null;
+	private moveModal: MoveModal | null = null;
+	/** The move is offered once per start, at most. */
+	private moveOffered = false;
+	private markStateLoaded: () => void = () => undefined;
+	/** Settles once the sync state is read (startSync): the move offer depends on it. */
+	private readonly stateLoaded = new Promise<void>((resolve) => {
+		this.markStateLoaded = resolve;
+	});
 
 	get vaultName(): string {
 		return this.app.vault.getName();
@@ -149,7 +170,10 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 		this.addCommands();
 		this.paintIndicator(this.controller.getStatus());
 		this.ready = true;
-		this.app.workspace.onLayoutReady(() => this.launch());
+		this.app.workspace.onLayoutReady(() => {
+			this.launch();
+			void this.offerMove();
+		});
 	}
 
 	override onunload(): void {
@@ -390,6 +414,7 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 		if (previous) await previous;
 		if (this.unloaded) return;
 		await this.state.load();
+		this.markStateLoaded();
 		if (this.unloaded) return;
 		if (!(await this.waitForLegacyPluginDisabled()) || this.unloaded) return;
 		// The import may have been finished or declined while the old plugin was still enabled.
@@ -573,6 +598,15 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 			id: "open-panel",
 			name: "Open sync panel",
 			callback: () => void this.activateView(),
+		});
+		this.addCommand({
+			id: "move-from-google-drive-sync",
+			name: "Move from Google Drive Sync",
+			checkCallback: (checking) => {
+				if (!this.moveWanted() && !this.moveActive()) return false;
+				if (!checking) this.openMove();
+				return true;
+			},
 		});
 		this.addCommand({
 			id: "review-deletions",
@@ -946,6 +980,140 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 	 */
 	private replaceToken(token: string): Promise<void> {
 		return this.signInSession.replace(token);
+	}
+
+	// ------------------------------------------------------------------ the move from Google Drive Sync
+
+	/**
+	 * Offers the move once per start: while the old plugin is enabled, or its
+	 * files wait to be imported on a device that has not synced with Synx yet.
+	 * After that the Sync panel and settings remind instead of a window.
+	 */
+	private async offerMove(): Promise<void> {
+		if (this.moveOffered || !this.built) return;
+		this.moveOffered = true;
+		await this.stateLoaded;
+		if (this.unloaded || !this.signInAvailable() || this.settingsProblemText !== null) return;
+		const pluginOn = await this.checkLegacyPlugin();
+		if (this.unloaded) return;
+		if (pluginOn || (this.settings.legacyImport === "pending" && this.state.size === 0)) this.openMove();
+	}
+
+	/** Something is left to move: the old plugin is on, or its files are not imported. */
+	moveWanted(): boolean {
+		return this.legacyPluginEnabled() || this.settings.legacyImport === "pending";
+	}
+
+	/** A move was started and has not finished (it may have stopped on an error). */
+	moveActive(): boolean {
+		return this.move?.isActive() ?? false;
+	}
+
+	/** Opens the move window: the move under way, or a new one. */
+	openMove(): void {
+		if (!this.built || this.unloaded || this.moveModal) return;
+		if (!this.move || (this.move.state().stage === "done" && this.moveWanted())) this.move = this.createMove();
+		const modal = new MoveModal(this.app, this, this.move, () => {
+			if (this.moveModal === modal) this.moveModal = null;
+			this.notifyHost();
+		});
+		this.moveModal = modal;
+		modal.open();
+	}
+
+	private createMove(): MoveFlow {
+		return new MoveFlow({
+			logger: this.logger,
+			isUnloaded: () => this.unloaded,
+			isLegacyPluginEnabled: () => this.checkLegacyPlugin(),
+			disableLegacyPlugin: () => this.disableOldPlugin(),
+			isLoggedIn: () => this.isLoggedIn(),
+			signInState: () => this.signIn.state(),
+			startSignIn: () => this.startSignIn(),
+			inspectRemote: () => this.inspectRemote(),
+			linkRemote: (create) => this.linkRemote(create),
+			approveJoin: (folderId) => this.approveJoin(folderId),
+			hasSynced: () => this.state.size > 0,
+			legacyInfo: () => this.legacy.info(),
+			importLegacy: (token, onProgress) => this.legacy.run(token, onProgress),
+			dismissLegacyImport: () => this.legacy.dismiss(),
+			removeLastSync: () => this.removeLegacyLastSync(),
+			cleanLegacyFiles: () => this.cleanLegacyFiles(),
+			syncOnce: (onProgress) => this.syncOnce(onProgress),
+			onChange: () => this.notifyHost(),
+		});
+	}
+
+	private async disableOldPlugin(): Promise<boolean> {
+		const off = await disableLegacyPlugin(this.app);
+		if (off) this.logger.info(`Turned off ${LEGACY_PLUGIN_NAME} for the move to Synx`);
+		// Tells the views now; the start of sync notices within a few seconds.
+		await this.checkLegacyPlugin();
+		return off;
+	}
+
+	legacyPluginInstalled(): Promise<boolean> {
+		return isLegacyPluginInstalled(this.app);
+	}
+
+	async uninstallLegacyPlugin(): Promise<boolean> {
+		const removed = await uninstallLegacyPlugin(this.app);
+		if (removed) this.logger.info(`Uninstalled ${LEGACY_PLUGIN_NAME}`);
+		await this.checkLegacyPlugin();
+		this.notifyHost();
+		return removed;
+	}
+
+	/** Where this vault stands on Google Drive, without linking anything. */
+	private async inspectRemote(): Promise<RemoteInspection> {
+		try {
+			return await this.controller.runExclusive(() => this.engine.inspect(this.engineConfig()));
+		} catch (thrown) {
+			throw new Error(`Could not look on Google Drive: ${errorMessage(toSyncError(thrown, "network"))}`);
+		}
+	}
+
+	/** Links the vault to its folder (`create`: making it when missing), or says what stands in the way. */
+	private async linkRemote(create: boolean): Promise<RemoteInspection> {
+		const name = effectiveRemoteName(this.settings.remoteVaultName, this.vaultName);
+		try {
+			await this.controller.runExclusive(() => this.engine.bind(this.engineConfig(), create));
+			this.notifyHost();
+			return { kind: "linked", name };
+		} catch (thrown) {
+			if (thrown instanceof JoinCheckPending) return { kind: "checking", name, dueAt: thrown.dueAt };
+			const error = toSyncError(thrown, "network");
+			if (error.reason === "remote-vault-missing") return { kind: "missing", name };
+			const details = error.details;
+			if (error.reason === "confirm-join" && details && typeof details.folderId === "string") {
+				return {
+					kind: "exists",
+					name: typeof details.name === "string" ? details.name : name,
+					folderId: details.folderId,
+					files: typeof details.files === "number" ? details.files : 0,
+					createdTime: typeof details.createdTime === "string" ? details.createdTime : "",
+				};
+			}
+			throw new Error(`Could not link the folder on Google Drive: ${errorMessage(error)}`);
+		}
+	}
+
+	/** One sync, with its progress; waits for sync to have started (it waits for the old plugin to be off). */
+	private async syncOnce(onProgress: (done: number, total: number) => void): Promise<{ ok: true } | { ok: false; message: string }> {
+		for (let waited = 0; !this.syncStarted; waited += 500) {
+			if (this.unloaded) return { ok: false, message: "Synx was turned off." };
+			if (waited >= 60_000) return { ok: false, message: this.controller.getStatus().message || "Sync has not started." };
+			await sleep(500);
+		}
+		const unsubscribe = this.subscribe((status) => {
+			if (status.progress) onProgress(status.progress.done, status.progress.total);
+		});
+		try {
+			if (await this.controller.syncNow()) return { ok: true };
+			return { ok: false, message: this.controller.getStatus().message || "Sync did not finish." };
+		} finally {
+			unsubscribe();
+		}
 	}
 
 	async approveJoin(folderId: string): Promise<void> {

@@ -1,6 +1,14 @@
 import type { App } from "obsidian";
 import { describe, expect, it } from "vitest";
-import { LEGACY_PLUGIN_ID, clearLegacyPluginToken, isLegacyPluginEnabled, readLegacySettings } from "../src/obsidian/legacyPlugin";
+import {
+	LEGACY_PLUGIN_ID,
+	clearLegacyPluginToken,
+	disableLegacyPlugin,
+	isLegacyPluginEnabled,
+	isLegacyPluginInstalled,
+	readLegacySettings,
+	uninstallLegacyPlugin,
+} from "../src/obsidian/legacyPlugin";
 
 const MANIFEST = `.obsidian/plugins/${LEGACY_PLUGIN_ID}/manifest.json`;
 const LIST = ".obsidian/community-plugins.json";
@@ -94,5 +102,70 @@ describe("clearLegacyPluginToken", () => {
 		expect(await clearLegacyPluginToken(fakeApp(files))).toBe(false);
 		expect(Object.keys(files)).toEqual([]);
 		await expect(clearLegacyPluginToken(fakeApp({ [DATA]: "{oops" }))).rejects.toThrow();
+	});
+});
+
+/** Obsidian's plugin manager as far as the move uses it: the old plugin loaded and enabled. */
+function manager(options: { canDisable?: boolean; canUninstall?: boolean } = {}): Record<string, unknown> & { calls: string[] } {
+	const calls: string[] = [];
+	const plugins: Record<string, unknown> = { [LEGACY_PLUGIN_ID]: {} };
+	const enabledPlugins = new Set([LEGACY_PLUGIN_ID]);
+	const manifests: Record<string, unknown> = { [LEGACY_PLUGIN_ID]: {} };
+	const registry: Record<string, unknown> & { calls: string[] } = { calls, plugins, enabledPlugins, manifests };
+	if (options.canDisable !== false) {
+		registry.disablePluginAndSave = (id: string) => {
+			calls.push(`disable:${id}`);
+			delete plugins[id];
+			enabledPlugins.delete(id);
+			return Promise.resolve();
+		};
+	}
+	if (options.canUninstall !== false) {
+		registry.uninstallPlugin = (id: string) => {
+			calls.push(`uninstall:${id}`);
+			delete manifests[id];
+			return Promise.resolve();
+		};
+	}
+	return registry;
+}
+
+describe("turning the old plugin off and uninstalling it (the move to Synx)", () => {
+	it("turns it off through Obsidian's plugin manager", async () => {
+		const plugins = manager();
+		const app = fakeApp({}, plugins);
+		expect(await disableLegacyPlugin(app)).toBe(true);
+		expect(plugins.calls).toEqual([`disable:${LEGACY_PLUGIN_ID}`]);
+		expect(await isLegacyPluginEnabled(app)).toBe(false);
+		expect(await isLegacyPluginInstalled(app), "turning off keeps it installed").toBe(true);
+	});
+
+	it("says false when this Obsidian offers no way to turn it off", async () => {
+		const app = fakeApp({}, manager({ canDisable: false }));
+		expect(await disableLegacyPlugin(app)).toBe(false);
+		expect(await isLegacyPluginEnabled(app)).toBe(true);
+	});
+
+	it("never uninstalls it while it is enabled", async () => {
+		const plugins = manager();
+		const app = fakeApp({}, plugins);
+		expect(await uninstallLegacyPlugin(app)).toBe(false);
+		expect(plugins.calls).toEqual([]);
+	});
+
+	it("uninstalls it once it is off", async () => {
+		const plugins = manager();
+		const app = fakeApp({}, plugins);
+		await disableLegacyPlugin(app);
+		expect(await uninstallLegacyPlugin(app)).toBe(true);
+		expect(plugins.calls).toEqual([`disable:${LEGACY_PLUGIN_ID}`, `uninstall:${LEGACY_PLUGIN_ID}`]);
+		expect(await isLegacyPluginInstalled(app)).toBe(false);
+	});
+
+	it("says false when this Obsidian offers no way to uninstall it", async () => {
+		const app = fakeApp({}, manager({ canUninstall: false }));
+		await disableLegacyPlugin(app);
+		expect(await uninstallLegacyPlugin(app)).toBe(false);
+		expect(await isLegacyPluginInstalled(app)).toBe(true);
 	});
 });
