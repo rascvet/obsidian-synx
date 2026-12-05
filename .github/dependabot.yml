@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Versions younger than a week are not proposed: compromised releases
+    # (npm worms) are usually found and pulled within days. Security updates
+    # are not delayed.
+    cooldown:
+      default-days: 7
     groups:
       dev-dependencies:
         patterns: ["*"]
@@ -20,3 +25,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
