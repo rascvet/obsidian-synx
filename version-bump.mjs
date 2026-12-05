@@ -28,7 +28,7 @@ if (check) {
 	if (!changelog.some((line) => line.startsWith(`## [${targetVersion}]`))) {
 		console.error(
 			`CHANGELOG.md has no "## [${targetVersion}]" section. Move the [Unreleased] entries into it, ` +
-				"update the links at the bottom, commit, and run npm version again.",
+				"update the links at the bottom, and run npm version again.",
 		);
 		process.exit(1);
 	}
