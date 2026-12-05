@@ -61,7 +61,8 @@ dev dependency: the plugin itself has no runtime dependencies.
 | `npm run test:watch` | Vitest in watch mode. |
 | `npm run check` | Typecheck, lint, tests and build in a row. CI runs the same steps; run it before opening a pull request. |
 
-`npm version` also runs a `version` script; see [Release process](#release-process).
+`npm version` also runs the `preversion` and `version` scripts; run it as
+[Release process](#release-process) shows.
 
 ## Running the plugin in a test vault
 
@@ -402,29 +403,43 @@ request, for example `SIM_RUNS=2000 SIM_STEPS=100`. The simulation test has a
 
 ## Release process
 
-For the maintainer. Tags have no `v` prefix (`.npmrc` sets
-`tag-version-prefix=""`).
+For the maintainer. `master` is protected: changes reach it only through a
+pull request with a passing CI check, so the version change goes through a
+pull request too, and the tag is added after the merge. Tags have no `v`
+prefix (`0.2.0`, not `v0.2.0`).
 
-1. In `CHANGELOG.md`, move the entries under `[Unreleased]` to a new section
+1. Start a branch from an up-to-date `master`, for example
+   `git switch -c release-x.y.z`.
+2. In `CHANGELOG.md`, move the entries under `[Unreleased]` to a new section
    `## [x.y.z]` (a pre-release gets its own, such as `## [0.2.0-beta.1]`), and
    update the link references at the bottom. The release workflow takes the
    release notes from this section.
-2. If the minimum Obsidian version changes, update `minAppVersion` in
+3. If the minimum Obsidian version changes, update `minAppVersion` in
    `manifest.json`.
-3. Commit; `npm version` needs a clean working tree.
-4. Run `npm version patch`, `npm version minor` or `npm version major` (for a
-   pre-release, for example `npm version prerelease --preid beta`). Its
-   `preversion` step (`version-bump.mjs --check`) stops before anything changes
-   when `CHANGELOG.md` has no section for the new version. Then it updates
-   `package.json` and `package-lock.json`, runs `version-bump.mjs`, commits,
-   and creates the tag. `version-bump.mjs` writes the version into
-   `manifest-beta.json` (which BRAT reads for beta testers) and, for a stable
-   version only, into `manifest.json` and `versions.json` (mapped to
-   `minAppVersion`). A pre-release leaves those two at the last stable version:
-   Obsidian's community updater offers whatever version `manifest.json` on
-   `master` names, pre-release or not.
-5. Push the commit and the tag: `git push origin master --follow-tags`.
-6. The tag starts [.github/workflows/release.yml](.github/workflows/release.yml).
+4. Run `npm version patch --no-git-tag-version --ignore-scripts=false` (or
+   `minor`, `major`; for a pre-release, for example
+   `npm version prerelease --preid beta --no-git-tag-version --ignore-scripts=false`).
+   Its `preversion` step (`version-bump.mjs --check`) stops before anything
+   changes when `CHANGELOG.md` has no section for the new version. Then it
+   updates `package.json` and `package-lock.json` and runs `version-bump.mjs`,
+   which writes the version into `manifest-beta.json` (which BRAT reads for
+   beta testers) and, for a stable version only, into `manifest.json` and
+   `versions.json` (mapped to `minAppVersion`). A pre-release leaves those two
+   at the last stable version: Obsidian's community updater offers whatever
+   version `manifest.json` on `master` names, pre-release or not.
+   - `--no-git-tag-version`: npm changes the files but does not commit or
+     tag. The tag belongs on the commit that lands on `master` (step 6).
+   - `--ignore-scripts=false`: npm set up to skip scripts (`ignore-scripts=true`,
+     a common defence against malicious install scripts in dependencies) skips
+     `preversion` and `version` as well, and the manifests keep the old
+     version. `npm version` installs nothing, so the flag runs only these two
+     scripts of this project.
+5. Commit everything, for example `git commit -am "Release x.y.z"`, push the
+   branch, open a pull request, and merge it when CI passes.
+6. Tag the merge commit and push the tag:
+   `git switch master`, `git pull`, `git tag x.y.z`, `git push origin x.y.z`.
+   The protection covers `master` only, so the tag is pushed directly.
+7. The tag starts [.github/workflows/release.yml](.github/workflows/release.yml).
    It checks that `CHANGELOG.md` has the section, that the tag matches
    `package.json` and `manifest.json` (`manifest-beta.json` for a pre-release)
    and, for a stable version, `versions.json`. It runs typecheck, lint and
@@ -436,7 +451,7 @@ For the maintainer. Tags have no `v` prefix (`.npmrc` sets
    draft GitHub release with `main.js`, `manifest.json` (from
    `manifest-beta.json` for a pre-release) and `styles.css`. A tag with a
    hyphen, such as `0.2.0-beta.1`, is marked as a pre-release.
-7. Review the draft and publish it. BRAT installs published releases; drafts
+8. Review the draft and publish it. BRAT installs published releases; drafts
    are not visible to it.
 
 Keep the same OAuth client for every release. Users' files on Drive are

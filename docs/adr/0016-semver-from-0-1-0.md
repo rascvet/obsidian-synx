@@ -26,8 +26,10 @@ The code is new and has not had broad real-world use, so its interfaces
 - **Semantic Versioning 2.0.0, starting at 0.1.0.** Until 1.0.0, a minor
   version may contain breaking changes; this is stated in the changelog.
 - **The release tag equals the version, without a `v`** (`0.1.0`, not
-  `v0.1.0`). `.npmrc` sets `tag-version-prefix=""`, so `npm version` creates
-  such tags.
+  `v0.1.0`). The tag goes on the release commit after it is merged into the
+  protected `master` ([CONTRIBUTING.md](../../CONTRIBUTING.md), "Release
+  process"); `.npmrc` sets `tag-version-prefix=""` in case `npm version` makes
+  the tag.
 - **`npm version <x.y.z>`** runs [`version-bump.mjs`](../../version-bump.mjs),
   which writes the version into `manifest.json` and adds `version →
   minAppVersion` to `versions.json`. `minAppVersion` is 1.5.7, the oldest
@@ -37,8 +39,9 @@ The code is new and has not had broad real-world use, so its interfaces
   a Changelog format.
 - **Releases are made by pushing a tag.** The release workflow checks that the
   tag matches `manifest.json`, `package.json` and `versions.json`; runs the
-  typecheck, lint and tests; builds with the OAuth client from repository
-  secrets ([0008](0008-own-oauth-client-device-flow.md)); takes the release notes
+  typecheck, lint and tests; builds with the OAuth client from the secrets of
+  the `release` environment, which only version tags can use
+  ([0008](0008-own-oauth-client-device-flow.md)); takes the release notes
   from the changelog section of that version; and creates a **draft** GitHub
   release with `main.js`, `manifest.json` and `styles.css`. A maintainer
   reviews and publishes it. Tags with a pre-release suffix

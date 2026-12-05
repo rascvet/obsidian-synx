@@ -1,8 +1,9 @@
 name: Release
 
-# Push a tag that equals the version in package.json, without a "v" prefix
-# (npm version does this, see .npmrc). The workflow checks the project, builds
-# it with the Google OAuth client from the "release" environment and creates a draft
+# Push a tag that equals the version in package.json, without a "v" prefix,
+# on the merged release commit (CONTRIBUTING.md, "Release process"). The
+# workflow checks the project, builds it with the Google OAuth client from the
+# "release" environment and creates a draft
 # GitHub release with the files Obsidian and BRAT install. Review the draft
 # and publish it.
 #
