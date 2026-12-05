@@ -367,7 +367,7 @@ export class MoveFlow {
 	private async clean(): Promise<StepState> {
 		const { deps } = this;
 		if (!this.current.clean) return "skipped";
-		let warned = false;
+		let warned: boolean;
 		this.show({ kind: "working", text: "Removing lastSync from notes…" });
 		try {
 			const { changed, skipped, failed } = await deps.removeLastSync();

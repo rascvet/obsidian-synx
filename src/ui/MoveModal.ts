@@ -272,7 +272,7 @@ export class MoveModal extends Modal {
 	}
 
 	private async copyCode(code: string, button: HTMLButtonElement | undefined): Promise<void> {
-		let copied = false;
+		let copied: boolean;
 		try {
 			await navigator.clipboard.writeText(code);
 			copied = true;

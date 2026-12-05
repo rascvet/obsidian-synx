@@ -7,6 +7,13 @@ updates:
     groups:
       dev-dependencies:
         patterns: ["*"]
+    ignore:
+      # typescript-eslint (typed linting, which `npm run lint` needs) supports
+      # TypeScript below 6.1 only, and TypeScript 7 (the native port) has no
+      # compiler API for it yet. Lift this once typescript-eslint supports newer
+      # versions.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
