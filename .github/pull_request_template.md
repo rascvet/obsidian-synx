@@ -14,3 +14,7 @@
 
 - [ ] Cannot overwrite a file without a common base, delete a file that was not deleted on the other side, or lose a version in a conflict (see docs/SLA.md, invariants I1–I12)
 - [ ] Notes on behaviour changes are in `CHANGELOG.md` under `[Unreleased]`
+
+## Privacy
+
+- [ ] If this changes what data Synx accesses, stores or sends, `site/privacy.html` is updated (Google requires the policy to match the app)

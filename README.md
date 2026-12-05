@@ -19,6 +19,7 @@
 </p>
 
 <p align="center">
+  <a href="https://rascvet.github.io/obsidian-synx/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#set-up">Set up</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -195,6 +196,8 @@ Details and edge cases: [Moving from Google Drive Sync in the user guide](docs/G
 - **Sign out** forgets the sign-in on this device only; your other devices keep syncing. **Disconnect Synx from your Google account** (in settings) withdraws Synx's access at Google for every device. You can also review the access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
 - The debug log is kept in memory and copied only when you ask. Tokens are removed from it. **Copy debug log** replaces file and folder names with short codes, so the log can go into a public issue; a second button in settings copies it with file names.
 
+The full [privacy policy](https://rascvet.github.io/obsidian-synx/privacy.html) lists every piece of data Synx touches and where it is kept.
+
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a public issue for it.
 
 ## Known limitations
@@ -234,6 +237,7 @@ More cases are covered in the [user guide](docs/GUIDE.md).
 | [Architecture decision records](docs/adr/README.md) | Why the main design choices were made |
 | [Changelog](CHANGELOG.md) | Changes in each version |
 | [Contributing](CONTRIBUTING.md) | Building, testing and submitting changes |
+| [Privacy policy](https://rascvet.github.io/obsidian-synx/privacy.html) | What data Synx accesses and where it is kept (source: [site/privacy.html](site/privacy.html)) |
 | [Security policy](SECURITY.md) | Reporting vulnerabilities privately |
 | [Code of conduct](CODE_OF_CONDUCT.md) | How we work together |
 
@@ -244,7 +248,7 @@ More cases are covered in the [user guide](docs/GUIDE.md).
 | [PLAN.md](docs/PLAN.md) | The design. Section 10 lists the amendments A1–A24, which override earlier sections. |
 | [SLA.md](docs/SLA.md) | Guarantees (invariants I1–I12), targets, behaviour on failures, and limits |
 | [AUDIT.md](docs/AUDIT.md) | Problems found in the original Google Drive Sync plugin |
-| [GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md) | For maintainers: creating the Google OAuth client for builds |
+| [GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md) | For maintainers: the website, the Google consent screen and the OAuth client for builds |
 
 ## Roadmap
 
@@ -279,7 +283,7 @@ The sync core in `src/sync` does not depend on Obsidian. It is tested in Node ag
 { "clientId": "….apps.googleusercontent.com", "clientSecret": "…" }
 ```
 
-Without a client the plugin still builds, but sign-in is unavailable. Creating a client takes about 15 minutes and is described in [docs/GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md) (in Russian).
+Without a client the plugin still builds, but sign-in is unavailable. Creating a client takes about 20 minutes and is described in [docs/GOOGLE_CLOUD.md](docs/GOOGLE_CLOUD.md) (in Russian).
 
 Versions follow [Semantic Versioning](https://semver.org/). Release tags match the version exactly, with no `v` prefix.
 

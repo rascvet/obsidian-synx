@@ -441,3 +441,10 @@ For the maintainer. Tags have no `v` prefix (`.npmrc` sets
 Keep the same OAuth client for every release. Users' files on Drive are
 visible only to the client that created them, so a new client would make them
 invisible to Synx.
+
+**Website and privacy policy.** `site/` holds the home page and the privacy
+policy, published at <https://rascvet.github.io/obsidian-synx/> by
+[.github/workflows/pages.yml](.github/workflows/pages.yml) whenever `site/`
+changes on `master`. Google's consent screen links to both pages, so keep them
+online. Before releasing a change in what data Synx accesses, stores or sends,
+update `site/privacy.html` and its date.

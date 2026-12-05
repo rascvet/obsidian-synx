@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Synx: sync your Obsidian vault with your own Google Drive</title>
+	<meta name="description" content="Synx is a free, open-source Obsidian plugin that keeps a vault in step with a folder in your own Google Drive, on desktop and mobile.">
+	<link rel="icon" href="logo.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="style.css">
+</head>
+<body>
+	<a class="skip" href="#content">Skip to content</a>
+
+	<header class="site-header frame">
+		<a class="brand" href="./" aria-current="page"><img src="logo.svg" alt="" width="32" height="32">Synx</a>
+		<nav class="site-nav" aria-label="Site">
+			<a href="https://github.com/rascvet/obsidian-synx/blob/master/docs/GUIDE.md">User guide</a>
+			<a href="privacy.html">Privacy</a>
+			<a href="https://github.com/rascvet/obsidian-synx">GitHub</a>
+		</nav>
+	</header>
+
+	<main id="content" class="frame">
+		<section class="intro">
+			<h1>Sync your Obsidian vault with your own Google&nbsp;Drive</h1>
+			<p class="lede">Synx is a free, open-source plugin for Obsidian. It keeps a vault in step with a folder in your Google Drive, on desktop and on mobile. Only files that changed are sent, and when a note changed on two devices, both versions are kept.</p>
+			<div class="actions">
+				<a class="button primary" href="#install">Install Synx</a>
+				<a class="button secondary" href="https://github.com/rascvet/obsidian-synx">View the source on GitHub</a>
+			</div>
+			<p class="note">Synx 0.1 is pre-release software. Keep a backup of your vault until version 1.0.</p>
+		</section>
+
+		<figure class="ledger" aria-labelledby="ledger-caption">
+			<table>
+				<caption id="ledger-caption">How one sync decides, file by file</caption>
+				<thead>
+					<tr>
+						<th scope="col">File</th>
+						<th scope="col">This device</th>
+						<th scope="col">Google Drive</th>
+						<th scope="col">Synx</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td class="path">Daily/2026-12-05.md</td>
+						<td data-side="This device:"><span class="mark here">Changed</span></td>
+						<td data-side="Google Drive:"><span class="same">Unchanged</span></td>
+						<td class="outcome">Uploads it</td>
+					</tr>
+					<tr>
+						<td class="path">Projects/Roadmap.md</td>
+						<td data-side="This device:"><span class="same">Unchanged</span></td>
+						<td data-side="Google Drive:"><span class="mark drive">Changed</span></td>
+						<td class="outcome">Downloads it</td>
+					</tr>
+					<tr>
+						<td class="path">Reading list.md</td>
+						<td data-side="This device:"><span class="mark both">Changed</span></td>
+						<td data-side="Google Drive:"><span class="mark both">Changed</span></td>
+						<td class="outcome">Keeps both: your version is saved next to it as a conflict copy</td>
+					</tr>
+					<tr>
+						<td class="path">Drafts/Old idea.md</td>
+						<td data-side="This device:"><span class="mark here">Deleted</span></td>
+						<td data-side="Google Drive:"><span class="same">Unchanged</span></td>
+						<td class="outcome">Moves it to the Google Drive trash</td>
+					</tr>
+					<tr>
+						<td class="path">Inbox/Meeting notes.md</td>
+						<td data-side="This device:"><span class="mark here">Deleted</span></td>
+						<td data-side="Google Drive:"><span class="mark drive">Changed</span></td>
+						<td class="outcome">Brings the edited version back</td>
+					</tr>
+				</tbody>
+			</table>
+		</figure>
+		<p class="ledger-note">Synx compares every file on three sides: this device, Google Drive, and the state both had at the last sync. That is how it tells a file deleted here from a file that is new on Drive. Synx never deletes a file for good: deleted files go to the trash on your device or in Google Drive.</p>
+
+		<section class="section access" aria-labelledby="google-account">
+			<div class="prose">
+				<h2 id="google-account">What Synx does with your Google account</h2>
+				<p>Synx asks Google for one permission, <code>drive.file</code>. It lets Synx see and change only the files Synx itself created: your vault, kept in the folder <code>Synx/&lt;vault name&gt;</code> in your Drive. The rest of your Drive and your other Google data stay out of its reach.</p>
+				<ul>
+					<li>You sign in on Google's own page with a short code at google.com/device. Synx never sees your password.</li>
+					<li>Synx talks to Google directly. There is no Synx server, and no analytics or telemetry. Your notes, file names and account details never reach the developer.</li>
+					<li>Synx reads your account's name and email address only to show which account is signed in.</li>
+					<li>The sign-in token stays on your device, outside your vault.</li>
+					<li>You can sign out on one device at any time, or disconnect Synx from your Google account for all of them.</li>
+				</ul>
+				<p>The <a href="privacy.html">privacy policy</a> describes this in full.</p>
+			</div>
+		</section>
+
+		<section class="section" aria-labelledby="count-on">
+			<h2 id="count-on">What you can count on</h2>
+			<dl class="points">
+				<dt>Conflicts keep both versions</dt>
+				<dd>If a note changed on two devices, the Google Drive version stays in place and this device's version is saved next to it. Nothing is merged or overwritten.</dd>
+				<dt>Deletions are checked first</dt>
+				<dd>Synx deletes a file on one side only after confirming that it was really deleted on the other. Large batches wait for your review.</dd>
+				<dt>Sync never edits your notes</dt>
+				<dd>No timestamps, no added properties. Synx writes to a note only to bring in a newer version from Google Drive.</dd>
+				<dt>Status you can always see</dt>
+				<dd>A status bar indicator and a Sync panel show what is happening, without pop-up notifications.</dd>
+				<dt>Desktop and mobile</dt>
+				<dd>Works in Obsidian 1.5.7 or newer on Windows, macOS, Linux, iOS and Android. On mobile, Synx syncs while Obsidian is open.</dd>
+			</dl>
+		</section>
+
+		<section class="section" id="install" aria-labelledby="install-title">
+			<h2 id="install-title">Install</h2>
+			<div class="prose">
+				<p>Synx is not in Obsidian's community plugin directory yet. Install it with BRAT, which also keeps it up to date.</p>
+			</div>
+			<ol class="steps">
+				<li>In Obsidian, install and enable the <a href="https://github.com/TfTHacker/obsidian42-brat">BRAT</a> plugin from Community plugins.</li>
+				<li>In BRAT's settings, add a beta plugin with the repository <code>rascvet/obsidian-synx</code>.</li>
+				<li>Enable Synx in Settings → Community plugins.</li>
+				<li>Open Settings → Synx, select <strong>Sign in with Google</strong>, and enter the code it shows at google.com/device.</li>
+			</ol>
+			<div class="prose">
+				<p>Manual installation, setup and everything else are in the <a href="https://github.com/rascvet/obsidian-synx/blob/master/docs/GUIDE.md">user guide</a>. If you use the Google Drive Sync plugin, read <a href="https://github.com/rascvet/obsidian-synx#moving-from-google-drive-sync">Moving from Google Drive Sync</a> first: Synx imports your files from it.</p>
+			</div>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<div class="frame">
+			<nav aria-label="Footer">
+				<a href="privacy.html">Privacy policy</a>
+				<a href="https://github.com/rascvet/obsidian-synx">Source code</a>
+				<a href="https://github.com/rascvet/obsidian-synx/blob/master/CHANGELOG.md">Changelog</a>
+				<a href="https://github.com/rascvet/obsidian-synx/issues">Report a problem</a>
+			</nav>
+			<p>Synx is free software under the MIT license. It is an independent project, not made by or affiliated with Google or Obsidian. Google Drive is a trademark of Google LLC.</p>
+		</div>
+	</footer>
+</body>
+</html>
