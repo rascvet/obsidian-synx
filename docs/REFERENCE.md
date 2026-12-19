@@ -1,6 +1,6 @@
 # Synx reference
 
-This is the complete user reference for **Synx 0.1.0**. It covers every setting, command, status, panel item, rule, generated file name and message, and it was checked against the source code of that version. For installation and first steps, see the [README](../README.md).
+This is the complete user reference for **Synx 0.1.2**. It covers every setting, command, status, panel item, rule, generated file name and message, and it was checked against the source code of that version. For installation and first steps, see the [README](../README.md).
 
 > **Pre-release software.** Synx 0.x has extensive automated tests but has not yet seen broad real-world use. Keep a backup of your vault.
 
