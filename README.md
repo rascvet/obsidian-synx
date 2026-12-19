@@ -102,7 +102,7 @@ The full set of guarantees and their tests is in [docs/SLA.md](docs/SLA.md) (in 
 | | |
 |---|---|
 | Version | 0.1.2, pre-release. Before 1.0, a minor version may contain breaking changes. |
-| Community plugin directory | Not listed yet. Install with BRAT or manually (see [Install](#install)). |
+| Community plugin directory | [Listed](https://community.obsidian.md/plugins/synx). See [Install](#install). |
 | Automated tests | More than 1,500 tests (vitest): unit tests, scenario tests, and a seeded multi-device simulation. [CI](.github/workflows/ci.yml) runs them, with typecheck, lint and build, on every pull request and every push to `master`. |
 | Real-world use | Limited so far. Please [report problems](https://github.com/rascvet/obsidian-synx/issues). |
 | Your data | Keep a backup of your vault until 1.0. |
@@ -113,9 +113,15 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Ideas under con
 
 ## Install
 
-Synx needs Obsidian 1.5.7 or newer. It is not in the community plugin directory yet.
+Synx needs Obsidian 1.5.7 or newer. It is listed in Obsidian's [community plugin directory](https://community.obsidian.md/plugins/synx).
 
-**With BRAT (recommended, gets updates):**
+**From Community plugins (recommended, gets updates):**
+
+1. In Obsidian, open Settings → Community plugins and select **Browse**. If community plugins are turned off, turn them on first.
+2. Search for **Synx** and select it. **Add to Obsidian** on the directory page brings you to the same place.
+3. Select **Install**, then **Enable**.
+
+**With BRAT (also gets beta versions):**
 
 1. Install and enable [BRAT](https://github.com/TfTHacker/obsidian42-brat) from the community plugins.
 2. In BRAT, add a beta plugin with the repository `rascvet/obsidian-synx`.

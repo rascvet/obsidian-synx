@@ -88,3 +88,11 @@ Write the plugin from scratch and give it its own identity:
   (`app.plugins`), which is not public API. Every member is feature-detected,
   with `community-plugins.json` and the old plugin's manifest as fallbacks,
   but a future Obsidian version could change it.
+
+## Update 2026-12-19
+
+Synx is listed in Obsidian's community plugin directory
+(<https://community.obsidian.md/plugins/synx>), as of version 0.1.2. It can be
+installed from Community plugins, and Obsidian offers its updates; BRAT and
+manual installation still work. The decision itself stands. The second negative
+consequence above no longer applies.

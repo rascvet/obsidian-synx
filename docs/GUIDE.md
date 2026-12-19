@@ -113,16 +113,24 @@ flowchart LR
 
 ### 1.1 Install Synx
 
-Synx is not in Obsidian's community plugin directory yet. Install it with BRAT or manually. If community plugins are turned off, first turn them on in **Settings → Community plugins**.
+Synx is listed in Obsidian's [community plugin directory](https://community.obsidian.md/plugins/synx). Install it from Community plugins, with BRAT, or manually. If community plugins are turned off, first turn them on in **Settings → Community plugins**.
 
-**Option A: with BRAT (recommended, also installs updates)**
+**Option A: from Community plugins (recommended)**
+
+1. In **Settings → Community plugins**, select **Browse**.
+2. Search for **Synx** and select it. **Add to Obsidian** on the directory page brings you to the same place.
+3. Select **Install**, then **Enable**.
+
+To get a new version later, select **Check for updates** in **Settings → Community plugins**, then **Update all**.
+
+**Option B: with BRAT (also installs beta versions)**
 
 1. In **Settings → Community plugins**, select **Browse**, then find, install, and enable **BRAT**.
 2. Open the command palette and run BRAT's command for adding a beta plugin. It is called **Add a beta plugin for testing**, but the wording differs between BRAT versions.
 3. Enter `rascvet/obsidian-synx` and confirm.
 4. In **Settings → Community plugins**, make sure **Synx** is enabled.
 
-**Option B: manually**
+**Option C: manually**
 
 1. Open the [latest release](https://github.com/rascvet/obsidian-synx/releases) and download `main.js`, `manifest.json` and `styles.css`.
 2. Create the folder `<your vault>/.obsidian/plugins/synx/` and put the three files into it.
@@ -130,7 +138,7 @@ Synx is not in Obsidian's community plugin directory yet. Install it with BRAT o
    - If you renamed Obsidian's configuration folder, use that folder instead.
 3. Restart Obsidian, then enable **Synx** in **Settings → Community plugins**.
 
-On mobile, BRAT is easier because the hidden folder is hard to reach there.
+On mobile, use option A or B: the hidden folder is hard to reach there.
 
 > **Checkpoint**
 >
