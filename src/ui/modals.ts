@@ -1,4 +1,4 @@
-import { Modal, Setting, type App, type ButtonComponent } from "obsidian";
+import { Modal, Setting, requireApiVersion, type App, type ButtonComponent } from "obsidian";
 import type { DeletionAction } from "../sync/SyncEngine";
 
 /** Yes/no decision. Resolves false when dismissed. */
@@ -111,8 +111,7 @@ export class DeletionReviewModal extends Modal {
 
 /** Destructive styling: `setDestructive` (Obsidian 1.13+) or its predecessor. */
 export function destructive(button: ButtonComponent): ButtonComponent {
-	const modern = button as ButtonComponent & { setDestructive?: () => ButtonComponent };
-	if (typeof modern.setDestructive === "function") return modern.setDestructive.call(button);
+	if (requireApiVersion("1.13.0")) return button.setDestructive();
 	// Obsidian < 1.13 only has the older name.
 	return (button as unknown as { setWarning(): ButtonComponent }).setWarning();
 }

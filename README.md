@@ -101,7 +101,7 @@ The full set of guarantees and their tests is in [docs/SLA.md](docs/SLA.md) (in 
 
 | | |
 |---|---|
-| Version | 0.1.0, pre-release. Before 1.0, a minor version may contain breaking changes. |
+| Version | 0.1.1, pre-release. Before 1.0, a minor version may contain breaking changes. |
 | Community plugin directory | Not listed yet. Install with BRAT or manually (see [Install](#install)). |
 | Automated tests | More than 1,500 tests (vitest): unit tests, scenario tests, and a seeded multi-device simulation. [CI](.github/workflows/ci.yml) runs them, with typecheck, lint and build, on every pull request and every push to `master`. |
 | Real-world use | Limited so far. Please [report problems](https://github.com/rascvet/obsidian-synx/issues). |
@@ -206,6 +206,7 @@ Details and edge cases: [Moving from Google Drive Sync in the user guide](docs/G
 - Sign-in tokens are never stored in the plugin's settings file (`data.json`) or anywhere else in the vault. Synx keeps them in Obsidian's secure storage (Obsidian 1.11.4 and newer), otherwise in Obsidian's local storage on this device, outside the vault folder; if neither can be used, only in memory until Obsidian closes. The settings say which one is in use. A token Synx finds in a settings file at start (the old plugin's, or one left by an earlier build) is moved out, and the file is saved without it.
 - **Sign out** forgets the sign-in on this device only; your other devices keep syncing. **Disconnect Synx from your Google account** (in settings) withdraws Synx's access at Google for every device. You can also review the access at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
 - The debug log is kept in memory and copied only when you ask. Tokens are removed from it. **Copy debug log** replaces file and folder names with short codes, so the log can go into a public issue; a second button in settings copies it with file names.
+- Release files are built on GitHub from the tagged commit. Releases after 0.1.0 come with a signed [build attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations); `gh attestation verify main.js --repo rascvet/obsidian-synx` checks a file you downloaded.
 
 The full [privacy policy](https://rascvet.github.io/obsidian-synx/privacy.html) lists every piece of data Synx touches and where it is kept.
 

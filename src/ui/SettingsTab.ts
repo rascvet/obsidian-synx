@@ -192,6 +192,14 @@ export class SyncSettingsTab extends PluginSettingTab {
 	}
 
 	override display(): void {
+		this.renderSections();
+	}
+
+	/**
+	 * Builds the whole tab. `display()` is Obsidian's to call, and deprecated
+	 * since 1.13, so a rebuild from within the tab (a layout change) calls this.
+	 */
+	private renderSections(): void {
 		const { containerEl, host } = this;
 		containerEl.empty();
 		containerEl.addClass("synx-settings");
@@ -324,7 +332,7 @@ export class SyncSettingsTab extends PluginSettingTab {
 		if (!shown || !this.containerEl.isConnected) return;
 		const next = this.signatures();
 		if (next.layout !== shown.layout) {
-			this.display();
+			this.renderSections();
 			return;
 		}
 		for (const key of SECTIONS) {

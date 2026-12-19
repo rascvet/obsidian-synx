@@ -7,6 +7,23 @@ minor versions may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Added
+
+- Release files (`main.js`, `manifest.json` and `styles.css`) come with a
+  signed GitHub build attestation, which ties them to the release workflow and
+  the tagged commit. Check a downloaded file with
+  `gh attestation verify main.js --repo rascvet/obsidian-synx`.
+
+### Changed
+
+- Changes asked for by the review of Obsidian's community plugin directory;
+  nothing changes in how Synx works. Two calls to Obsidian APIs that changed
+  after Obsidian 1.5.7 (opening the Sync panel, the style of destructive
+  buttons) are behind version checks, and text meant only for screen readers
+  is hidden without `clip-path`.
+
 ## [0.1.0]
 
 First release. Synx is a from-scratch rewrite of the Google Drive Sync plugin
@@ -107,5 +124,6 @@ First release. Synx is a from-scratch rewrite of the Google Drive Sync plugin
   the one-time import of the old plugin's files.
 - Runtime dependencies (`axios`, `short-unique-id`).
 
-[Unreleased]: https://github.com/rascvet/obsidian-synx/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/rascvet/obsidian-synx/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/rascvet/obsidian-synx/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/rascvet/obsidian-synx/releases/tag/0.1.0

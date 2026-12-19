@@ -447,12 +447,22 @@ prefix (`0.2.0`, not `v0.2.0`).
    `SYNX_GOOGLE_CLIENT_SECRET` secrets of the `release` environment (it fails
    if they are missing). Only version tags can use that environment, so a
    workflow run from a branch never gets the client. The build job has a read-only token and installs with
-   `--ignore-scripts`; a separate job, which runs no project code, creates a
-   draft GitHub release with `main.js`, `manifest.json` (from
-   `manifest-beta.json` for a pre-release) and `styles.css`. A tag with a
-   hyphen, such as `0.2.0-beta.1`, is marked as a pre-release.
+   `--ignore-scripts`; a separate job, which runs no project code, attests
+   `main.js`, `manifest.json` (from `manifest-beta.json` for a pre-release)
+   and `styles.css`, and creates a draft GitHub release with them. A tag with
+   a hyphen, such as `0.2.0-beta.1`, is marked as a pre-release.
 8. Review the draft and publish it. BRAT installs published releases; drafts
    are not visible to it.
+
+The [attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
+is GitHub's signed record of where a file was built: it ties the checksum of
+each release file to that run of the release workflow and to the tagged
+commit. Anyone can check a downloaded file with
+`gh attestation verify main.js --repo rascvet/obsidian-synx`. A build of the
+same tag without the OAuth client differs from the released `main.js` only in
+the client id and secret, so a rebuild cannot confirm a release byte for byte
+(the community plugin directory's build verification reports that
+difference); the attestation can.
 
 Keep the same OAuth client for every release. Users' files on Drive are
 visible only to the client that created them, so a new client would make them
