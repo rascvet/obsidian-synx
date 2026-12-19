@@ -783,7 +783,7 @@ Synx compares three states of each file: this device, Google Drive, and the **ba
 4. **Incomplete view.** If at least 3 tracked files and more than half of all tracked files are missing on one side, all deletions of that sync are held ("Part of the vault looked missing…"). This cannot be turned off.
 5. **Many deletions.** See [Review large deletions](#review-large-deletions).
 6. **Trash only.** On this device, deleted files go to the system trash, or to the vault's `.trash` folder if the system trash is not available. This happens regardless of Obsidian's **Deleted files** preference. In Drive, files go to the Drive trash, where Google keeps them for 30 days. Synx never deletes permanently.
-7. **Folders.** Folders that Synx's own deletions or renames leave empty on this device are removed. A folder is removed only if it is really empty on disk.
+7. **Folders.** Folders that Synx's own deletions or renames leave empty on this device go to the trash as well: the system trash, or the vault's `.trash` folder if the system trash is not available. A folder is moved only if it is really empty on disk.
 
 ### Safe first sync
 

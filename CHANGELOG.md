@@ -7,6 +7,14 @@ minor versions may contain breaking changes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Folders that a sync leaves empty on a device now go to the trash, like the
+  deleted files (the system trash, or the vault's `.trash` folder). With a
+  recent Obsidian on desktop they used to stay in the vault, and on mobile they
+  were removed outright. On any device, a folder also stayed when several of
+  its subfolders emptied in the same sync.
+
 ## [0.1.1]
 
 ### Added

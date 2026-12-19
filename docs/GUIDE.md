@@ -440,6 +440,8 @@ When you delete a file in Obsidian, the next sync:
 - moves the Google Drive copy to the **Google Drive trash**;
 - moves the copy on each other device to that device's trash: the system trash or, where there is none, the vault's `.trash` folder.
 
+A folder that a sync leaves empty on a device, because its files were deleted or moved on another device, goes to that device's trash too.
+
 Synx never deletes anything permanently. When you delete a file yourself, Obsidian's own **Deleted files** setting decides where it goes on this device (see [part 6](#6-recover-files)).
 
 **Safeguards**

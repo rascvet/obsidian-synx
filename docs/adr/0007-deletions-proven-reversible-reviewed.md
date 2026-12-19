@@ -125,3 +125,22 @@ Code: `trashIfUnchanged` and `trashPending` in
 [`src/sync/Executor.ts`](../../src/sync/Executor.ts), `settleTrashes`,
 `pendingDeletions` and `trashPendingDeletions` in
 [`src/sync/SyncEngine.ts`](../../src/sync/SyncEngine.ts).
+
+## Update 2026-12-19
+
+"Only reversible deletions" now covers folders too. A folder that sync's own
+deletions or renames leave empty on a device is moved to the trash (the system
+trash, else the vault's `.trash`), still only when a direct listing shows it
+empty on disk.
+
+Up to 0.1.1 such a folder was deleted with `Vault.delete`, without `force`.
+That did not hold up, as the code of Obsidian 1.15 shows: on desktop it removes
+the folder with a non-recursive `fs.rm`, which fails for every directory, so
+the folders stayed; on mobile the removal is always recursive and permanent, so
+a file that appeared after the listing would have gone with the folder. A
+parent of several emptied folders also stayed behind, because it was looked at
+only once, while one of them still existed. Now every folder above a touched
+one is looked at after the folders inside it.
+
+Code: `pruneEmptyFolders` in
+[`src/obsidian/ObsidianVault.ts`](../../src/obsidian/ObsidianVault.ts).
