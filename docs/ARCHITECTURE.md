@@ -1,6 +1,6 @@
 # Synx architecture
 
-This is the technical guide to how Synx works inside. It is written for people who change the code, review it for sync safety, or maintain releases. It describes version 0.1.0.
+This is the technical guide to how Synx works inside. It is written for people who change the code, review it for sync safety, or maintain releases. It describes version 0.1.2.
 
 Synx is pre-release software (0.x). It has a large automated test suite, including a seeded multi-device simulation, but it has not yet had broad real-world use. Where this document and the code disagree, the code is right; please open an issue or a pull request so the document can be fixed.
 
