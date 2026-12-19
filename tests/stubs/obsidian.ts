@@ -11,3 +11,7 @@ export function normalizePath(path: string): string {
 }
 
 export const Platform = { isMobile: false, isWin: false, isMacOS: false, isIosApp: false, isAndroidApp: false };
+
+// Only their identity matters to the code under test (`instanceof`).
+export class TFile {}
+export class TFolder {}

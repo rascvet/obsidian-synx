@@ -36,7 +36,7 @@ export interface VaultPort {
 	 * evicted iCloud placeholder (`.name.icloud`) as present.
 	 */
 	existsOnDisk(path: string): Promise<boolean>;
-	/** Removes the given folders, and then their parents, while they are empty. */
+	/** Moves the given folders, and then their parents, to the trash while they are empty. */
 	pruneEmptyFolders(folders: readonly string[]): Promise<void>;
 }
 

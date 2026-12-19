@@ -179,20 +179,24 @@ export class ObsidianVault implements VaultPort {
 
 	async pruneEmptyFolders(folders: readonly string[]): Promise<void> {
 		const { vault } = this.app;
-		const queue = [...new Set(folders)].filter(Boolean).sort((a, b) => b.length - a.length);
-		const seen = new Set<string>();
-		for (let folder of queue) {
-			while (folder && !seen.has(folder)) {
-				seen.add(folder);
-				const node = vault.getFolderByPath(folder);
-				if (!node || node.children.length) break;
-				// The index hides dot-files; only remove folders that are really empty.
-				const listed = await vault.adapter.list(folder);
-				if (listed.files.length || listed.folders.length) break;
-				this.expectEvent(folder);
-				await vault.delete(node, false);
-				folder = parentPath(folder);
-			}
+		// The given folders and every folder above them: a parent can empty only
+		// after the last of its folders is gone. Longest path first, so each
+		// folder is looked at once, after everything inside it.
+		const candidates = new Set<string>();
+		for (const touched of folders) {
+			for (let folder = touched; folder; folder = parentPath(folder)) candidates.add(folder);
+		}
+		for (const folder of [...candidates].sort((a, b) => b.length - a.length)) {
+			const node = vault.getFolderByPath(folder);
+			if (!node || node.children.length) continue;
+			// The index hides dot-files; only remove folders that are really empty.
+			const listed = await vault.adapter.list(folder);
+			if (listed.files.length || listed.folders.length) continue;
+			this.expectEvent(folder);
+			// To a trash, like the files (I2). Vault.delete is unfit: unforced, it
+			// fails for every folder on desktop; forced (the only kind on mobile),
+			// it also removes for good whatever appeared since the listing.
+			await vault.trash(node, true);
 		}
 	}
 
