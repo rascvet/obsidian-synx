@@ -1,7 +1,9 @@
-# Publishes site/ (the home page and the privacy policy) to GitHub Pages:
+# Publishes docs/site/ (the home page and the privacy policy) to GitHub Pages:
 # https://rascvet.github.io/obsidian-synx/
 #
 # Google's OAuth consent screen links to both pages, so they must stay online.
+# The site lives under docs/ because the community plugin directory's review
+# skips that folder; elsewhere it checks the site's stylesheet as the plugin's.
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
 name: Pages
 
@@ -9,7 +11,7 @@ on:
   push:
     branches: [master]
     paths:
-      - "site/**"
+      - "docs/site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -41,7 +43,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: docs/site
 
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

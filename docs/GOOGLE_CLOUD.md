@@ -14,17 +14,17 @@ Synx входит в Google сам, без промежуточного серв
 
 ## 2. Домашняя страница и политика конфиденциальности
 
-Без адресов домашней страницы и политики конфиденциальности Google не переведёт приложение в production: кнопка **Publish app** неактивна. Обе страницы должны лежать на одном домене, который принадлежит вам. Страницы Synx лежат в папке `site/` репозитория, их публикует на GitHub Pages workflow [`.github/workflows/pages.yml`](../.github/workflows/pages.yml).
+Без адресов домашней страницы и политики конфиденциальности Google не переведёт приложение в production: кнопка **Publish app** неактивна. Обе страницы должны лежать на одном домене, который принадлежит вам. Страницы Synx лежат в папке `docs/site/` репозитория, их публикует на GitHub Pages workflow [`.github/workflows/pages.yml`](../.github/workflows/pages.yml).
 
 1. В репозитории на GitHub откройте **Settings → Pages → Build and deployment** и выберите **Source: GitHub Actions**. Это делается один раз.
-2. Влейте `site/` в `master` или запустите workflow вручную: **Actions → Pages → Run workflow**. Дальше сайт обновляется сам при каждом изменении `site/` в `master`.
+2. Влейте `docs/site/` в `master` или запустите workflow вручную: **Actions → Pages → Run workflow**. Дальше сайт обновляется сам при каждом изменении `docs/site/` в `master`.
 3. Проверьте, что открываются обе страницы:
    - <https://rascvet.github.io/obsidian-synx/>
    - <https://rascvet.github.io/obsidian-synx/privacy.html>
 
-Если собираете свою копию, замените `rascvet` своим именем на GitHub (или своим доменом) в адресах ниже и в ссылках внутри `site/`.
+Если собираете свою копию, замените `rascvet` своим именем на GitHub (или своим доменом) в адресах ниже и в ссылках внутри `docs/site/`.
 
-Когда Synx начинает обращаться к другим данным или использовать их иначе, сначала обновите `site/privacy.html`, а потом выпускайте версию. Этого требует политика Google для API.
+Когда Synx начинает обращаться к другим данным или использовать их иначе, сначала обновите `docs/site/privacy.html`, а потом выпускайте версию. Этого требует политика Google для API.
 
 ## 3. Экран согласия (Google Auth Platform)
 

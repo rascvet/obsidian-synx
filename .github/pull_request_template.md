@@ -17,4 +17,4 @@
 
 ## Privacy
 
-- [ ] If this changes what data Synx accesses, stores or sends, `site/privacy.html` is updated (Google requires the policy to match the app)
+- [ ] If this changes what data Synx accesses, stores or sends, `docs/site/privacy.html` is updated (Google requires the policy to match the app)

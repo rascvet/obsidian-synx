@@ -249,7 +249,7 @@ More cases are covered in the [user guide](docs/GUIDE.md).
 | [Architecture decision records](docs/adr/README.md) | Why the main design choices were made |
 | [Changelog](CHANGELOG.md) | Changes in each version |
 | [Contributing](CONTRIBUTING.md) | Building, testing and submitting changes |
-| [Privacy policy](https://rascvet.github.io/obsidian-synx/privacy.html) | What data Synx accesses and where it is kept (source: [site/privacy.html](site/privacy.html)) |
+| [Privacy policy](https://rascvet.github.io/obsidian-synx/privacy.html) | What data Synx accesses and where it is kept (source: [docs/site/privacy.html](docs/site/privacy.html)) |
 | [Security policy](SECURITY.md) | Reporting vulnerabilities privately |
 | [Code of conduct](CODE_OF_CONDUCT.md) | How we work together |
 
