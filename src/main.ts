@@ -1,4 +1,4 @@
-import { MarkdownView, Platform, Plugin, TFile, TFolder, TextFileView, apiVersion, normalizePath, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
+import { MarkdownView, Platform, Plugin, TFile, TFolder, TextFileView, apiVersion, normalizePath, requireApiVersion, type TAbstractFile, type WorkspaceLeaf } from "obsidian";
 import { AccountSession } from "./app/AccountSession";
 import { LegacyMigration, markLegacyRefusals, type LegacyImportInfo, type LegacyImportOutcome } from "./app/LegacyMigration";
 import { MoveFlow } from "./app/MoveFlow";
@@ -828,7 +828,10 @@ export default class SynxPlugin extends Plugin implements SettingsHost {
 			if (!leaf) return null;
 			await leaf.setViewState({ type: SYNC_VIEW_TYPE, active: true });
 		}
-		await workspace.revealLeaf(leaf);
+		// Since Obsidian 1.7.2 a view in the background loads only when needed, and revealLeaf
+		// resolves once it has loaded. Older versions load every view at once: there it returns nothing.
+		if (requireApiVersion("1.7.2")) await workspace.revealLeaf(leaf);
+		else (workspace as unknown as { revealLeaf(leaf: WorkspaceLeaf): void }).revealLeaf(leaf);
 		return leaf.view instanceof SyncView ? leaf.view : null;
 	}
 

@@ -74,3 +74,20 @@ The code is new and has not had broad real-world use, so its interfaces
   use `npm version` so that `versions.json` is updated.
 - Publishing remains a manual step (the draft must be reviewed and published),
   and a release cannot be built without the OAuth client secrets.
+
+## Update 2026-12-19
+
+The release workflow gained a step. The decision above stands.
+
+- **Release files are attested.** Before the draft release is created, the
+  same job makes a GitHub
+  [artifact attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations)
+  for `main.js`, `manifest.json` and `styles.css`: a signed statement that
+  ties their checksums to that workflow run and to the tagged commit. Anyone
+  can check a downloaded file with
+  `gh attestation verify main.js --repo rascvet/obsidian-synx`, and Obsidian's
+  community plugin directory looks for the attestation. The step is in the job
+  that creates the release, not in the build job: the build job runs
+  dependency code, which could otherwise sign a statement about any file. This
+  adds to "creates a **draft** GitHub release with `main.js`, `manifest.json`
+  and `styles.css`" above.
