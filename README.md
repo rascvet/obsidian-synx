@@ -101,7 +101,7 @@ The full set of guarantees and their tests is in [docs/SLA.md](docs/SLA.md) (in 
 
 | | |
 |---|---|
-| Version | 0.1.0, pre-release. Before 1.0, a minor version may contain breaking changes. |
+| Version | 0.1.1, pre-release. Before 1.0, a minor version may contain breaking changes. |
 | Community plugin directory | Not listed yet. Install with BRAT or manually (see [Install](#install)). |
 | Automated tests | More than 1,500 tests (vitest): unit tests, scenario tests, and a seeded multi-device simulation. [CI](.github/workflows/ci.yml) runs them, with typecheck, lint and build, on every pull request and every push to `master`. |
 | Real-world use | Limited so far. Please [report problems](https://github.com/rascvet/obsidian-synx/issues). |

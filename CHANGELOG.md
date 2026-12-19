@@ -7,6 +7,8 @@ minor versions may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.1.1]
+
 ### Added
 
 - Release files (`main.js`, `manifest.json` and `styles.css`) come with a
@@ -122,5 +124,6 @@ First release. Synx is a from-scratch rewrite of the Google Drive Sync plugin
   the one-time import of the old plugin's files.
 - Runtime dependencies (`axios`, `short-unique-id`).
 
-[Unreleased]: https://github.com/rascvet/obsidian-synx/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/rascvet/obsidian-synx/compare/0.1.1...HEAD
+[0.1.1]: https://github.com/rascvet/obsidian-synx/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/rascvet/obsidian-synx/releases/tag/0.1.0

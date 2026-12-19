@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-synx",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Synx: two-way sync of an Obsidian vault with Google Drive",
 	"main": "main.js",
 	"private": true,
